@@ -1,23 +1,77 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/dela-gothic-one/latin-400.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Agent from '../components/Agent.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Palettes from '../components/Palettes.astro';
+import { getSections, getSite } from '../lib/content';
+
+interface Props {
+	title?: string;
+	description?: string;
+	/** The colour of the page. */
+	paper: 'home' | 'projects' | 'detail' | 'card' | 'contact';
+	footer?: boolean;
+}
+
+const { paper, footer = true } = Astro.props;
+const site = await getSite();
+const sections = await getSections();
+const title = Astro.props.title ? `${Astro.props.title} | ${site.name}` : site.seoTitle;
+const description = Astro.props.description ?? site.seoDescription;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{canonical && <link rel="canonical" href={canonical} />}
+		{canonical && <meta property="og:url" content={canonical} />}
+		{canonical && <meta property="og:image" content={new URL('/share.png', canonical)} />}
+		{canonical && <meta name="twitter:card" content="summary_large_image" />}
+		<ClientRouter />
+		<script is:inline>
+			document.documentElement.classList.add('js');
+			document.addEventListener('astro:after-swap', () => document.documentElement.classList.add('js'));
+		</script>
 	</head>
-	<body>
-		<slot />
+	<body data-paper={paper}>
+		<a class="skip" href="#main">Skip to content</a>
+		<Header site={site} />
+		<main id="main"><slot /></main>
+		{footer && <Footer site={site} text={sections.contact} />}
+		<Agent />
+		{import.meta.env.DEV && <Palettes />}
+		<script>
+			import '../scripts/main';
+		</script>
 	</body>
 </html>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
+	.skip {
+		position: absolute;
+		left: 1rem;
+		top: -4rem;
+		z-index: 40;
+		padding: 0.6rem 1rem;
+		background: var(--ink);
+		color: var(--card);
+	}
+	.skip:focus {
+		top: 1rem;
 	}
 </style>

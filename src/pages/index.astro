@@ -1,11 +1,364 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import Portrait from '../components/Portrait.astro';
 import Layout from '../layouts/Layout.astro';
+import { getProjects, getSite, hasPage, type Project } from '../lib/content';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const site = await getSite();
+const projects = await getProjects();
+const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const networks = ['Facebook', 'Instagram', 'LinkedIn', 'YouTube', 'TikTok', 'Threads', 'Pinterest'];
+
+// The three pieces on the table are named after, and link to, the projects
+// that claim them in Sanity.
+const label = (demo: Project['demo'], fallback: string) => {
+	const project = projects.find((p) => p.demo === demo);
+	return {
+		title: project?.title ?? fallback,
+		href: project && hasPage(project) ? `/projects/${project.slug}` : undefined,
+	};
+};
+const lessons = label('lessons', 'Climate finance LMS');
+const plot = label('plot', 'Land survey app');
+const posts = label('posts', 'Socialic');
+const featured = projects.filter((project) => project.featured && hasPage(project)).slice(0, 4);
 ---
 
-<Layout>
-	<Welcome />
+<Layout paper="home">
+	<div class="stage" data-table>
+		<section class="thing lms" aria-label={lessons.title}>
+			<h2><a href={lessons.href}>{lessons.title}</a></h2>
+			<ol>
+				{
+					[1, 2, 3, 4].map((n) => (
+						<li>
+							<button type="button" aria-pressed={n === 1 ? 'true' : 'false'}>
+								Lesson {n}
+							</button>
+						</li>
+					))
+				}
+			</ol>
+			<div class="progress"><i></i></div>
+		</section>
+
+		<section class="thing land" aria-label={plot.title}>
+			<h2><a href={plot.href}>{plot.title}</a> <output></output></h2>
+			<svg viewBox="0 0 260 170" aria-hidden="true">
+				<polygon points="34,28 214,14 236,132 58,148"></polygon>
+				{
+					[[34, 28], [214, 14], [236, 132], [58, 148]].map(([x, y]) => (
+						<rect class="corner" x={x - 7.5} y={y - 7.5} width="15" height="15" />
+					))
+				}
+			</svg>
+		</section>
+
+		<div class="name">
+			<h1 class="loose" aria-label={site.name}>
+				{
+					site.name.split(' ').map((word) => (
+						<span aria-hidden="true">
+							{[...word].map((letter) => (
+								<i>{letter}</i>
+							))}
+						</span>
+					))
+				}
+			</h1>
+		</div>
+
+		<div class="thing me"><Portrait label={`${site.name}, as a paper cut-out`} /></div>
+
+		<section class="thing week" aria-label={posts.title}>
+			<h2><a href={posts.href}>{posts.title}</a></h2>
+			<div class="days">{days.map((day) => <div class="day"><span>{day}</span></div>)}</div>
+			<div class="post" aria-hidden="true"><b></b><b></b></div>
+			<p class="sent">{networks.map((name) => <span>{name}</span>)}</p>
+		</section>
+	</div>
+
+	<section class="hello">
+		<div class="wrap">
+			<h2>{site.headline}</h2>
+			<div>
+				<p>{site.intro}</p>
+				<p>
+					{featured.length > 0 && (
+						<>
+							Start with {featured.map((project, i) => (
+								<>{i > 0 && (i === featured.length - 1 ? ' or ' : ', ')}<a href={`/projects/${project.slug}`}>{project.title}</a></>
+							))}, or see <a href="/projects">everything</a>.
+						</>
+					)}
+				</p>
+			</div>
+		</div>
+	</section>
 </Layout>
+
+<style>
+	.stage {
+		position: relative;
+		height: calc(100svh - var(--strip));
+		min-height: 34rem;
+		overflow: hidden;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	h2,
+	ol {
+		margin: 0;
+	}
+	.thing {
+		position: absolute;
+		z-index: 1;
+	}
+	.thing h2 {
+		font: 700 1rem/1.3 'Archivo Variable', sans-serif;
+	}
+
+	.lms {
+		left: var(--gutter);
+		top: 5rem;
+		width: 13.5rem;
+	}
+	.lms ol {
+		margin: 0.6rem 0 0.8rem;
+	}
+	.lms button {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.16rem 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.lms button::before {
+		content: '';
+		width: 1.15rem;
+		height: 1.15rem;
+		border: 2px solid var(--ink);
+		border-radius: 3px;
+		background: var(--card);
+	}
+	.lms button[aria-pressed='true']::before {
+		background: var(--accent);
+	}
+	/* The tick, in the colour of the text. */
+	.lms button::after {
+		content: '';
+		position: absolute;
+		left: 0.38rem;
+		width: 0.4rem;
+		height: 0.68rem;
+		margin-top: -0.15rem;
+		border: solid var(--ink);
+		border-width: 0 2.5px 2.5px 0;
+		rotate: 42deg;
+		opacity: 0;
+	}
+	.lms button[aria-pressed='true']::after {
+		opacity: 1;
+	}
+	.progress {
+		height: 0.7rem;
+		border: 2px solid var(--ink);
+		border-radius: 3px;
+		background: var(--card);
+		overflow: hidden;
+	}
+	.progress i {
+		display: block;
+		height: 100%;
+		background: var(--accent);
+		transform: scaleX(0.25);
+		transform-origin: left;
+		transition: transform 0.6s var(--out);
+	}
+
+	.land {
+		left: calc(var(--gutter) + 17rem);
+		top: 5rem;
+		width: 15.5rem;
+	}
+	/* Standing behind the agent's strip, cropped a little by the edge of the page. */
+	.me {
+		right: -3.5vw;
+		bottom: 0;
+		width: min(46vw, 78svh);
+	}
+	.land svg {
+		display: block;
+		width: 100%;
+		margin-top: 0.4rem;
+		overflow: visible;
+	}
+	.land polygon {
+		fill: var(--card);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+	}
+	.corner {
+		fill: var(--accent);
+		stroke: var(--ink);
+		stroke-width: 2.5;
+		cursor: grab;
+		touch-action: none;
+	}
+	.land h2 {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 0 0.6rem;
+	}
+	.land output {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.week {
+		left: var(--gutter);
+		bottom: 1.2rem;
+		width: min(32rem, 100vw - 2 * var(--gutter));
+	}
+	.days {
+		display: grid;
+		grid-template-columns: repeat(7, 1fr);
+		margin-top: 0.4rem;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+		background: var(--card);
+	}
+	.day {
+		height: 4.6rem;
+		padding: 0.2rem 0.45rem;
+		font-size: 0.85rem;
+	}
+	.day + .day {
+		border-left: 2px solid var(--ink);
+	}
+	.day.over {
+		background: var(--accent);
+	}
+	/* On Tuesday, until home.ts measures the days and takes over. */
+	.post {
+		position: absolute;
+		z-index: 4;
+		left: 16%;
+		top: 3.5rem;
+		width: 3.2rem;
+		height: 2.5rem;
+		padding: 0.5rem;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+		background: var(--agent);
+		cursor: grab;
+		touch-action: none;
+	}
+	.post b {
+		display: block;
+		height: 3px;
+		margin-bottom: 5px;
+		background: var(--on-agent);
+	}
+	.post b + b {
+		width: 60%;
+	}
+	.sent {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 0.9rem;
+		margin-top: 0.4rem;
+		font-size: 0.85rem;
+	}
+	.sent span {
+		opacity: 0.6;
+	}
+	.sent span.on {
+		opacity: 1;
+		font-weight: 750;
+	}
+
+	.hello {
+		background: var(--card);
+	}
+	.hello .wrap {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: 2rem clamp(2rem, 6vw, 6rem);
+		padding-block: clamp(4rem, 10vw, 8rem);
+	}
+	.hello h2 {
+		font-size: clamp(2rem, 4.6vw, 3.9rem);
+	}
+	.hello p {
+		font-size: 1.15rem;
+	}
+	.hello p + p {
+		margin-top: 1.2rem;
+	}
+	.hello a {
+		font-weight: 700;
+	}
+
+	@media (max-width: 56rem) {
+		.hello .wrap {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+	/* Short laptop screens. */
+	@media (min-width: 47.51rem) and (max-height: 46rem) {
+		.lms,
+		.land {
+			top: 4rem;
+		}
+		.lms ol {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+		.land svg {
+			width: 10.5rem;
+		}
+		.day {
+			height: 3.9rem;
+		}
+		.post {
+			top: 3rem;
+			height: 2rem;
+			padding-top: 0.35rem;
+		}
+	}
+	@media (max-width: 47.5rem) {
+		/* Portrait, name, pieces, week: one under the other. */
+		.stage {
+			height: calc(35rem + 94vw);
+		}
+		.me {
+			right: 17vw;
+			top: 5.6rem;
+			bottom: auto;
+			width: 66vw;
+		}
+		.lms,
+		.land {
+			top: calc(7.9rem + 94vw);
+		}
+		.lms {
+			width: 8.6rem;
+		}
+		.land {
+			left: auto;
+			right: var(--gutter);
+			width: 10.5rem;
+		}
+		.day {
+			padding-inline: 0.25rem;
+			font-size: 0.75rem;
+		}
+		.post {
+			width: 2.6rem;
+		}
+	}
+</style>

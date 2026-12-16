@@ -1,0 +1,14 @@
+---
+// A page title in single letters, so it can be knocked apart and put back.
+interface Props {
+	text: string;
+}
+
+const { text } = Astro.props;
+const words = text.split(/\s+/).filter(Boolean);
+const longest = Math.max(...words.map((word) => word.length));
+---
+
+<h1 class="loose" aria-label={text} style={`--longest: ${longest}`}>
+	{words.map((word) => <span aria-hidden="true">{[...word].map((letter) => <i>{letter}</i>)}</span>)}
+</h1>

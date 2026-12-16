@@ -1,0 +1,37 @@
+---
+import type { Project } from '../lib/content';
+import { imageUrl } from '../lib/sanity';
+
+interface Props {
+	image: NonNullable<Project['cover']>;
+	alt?: string;
+	eager?: boolean;
+}
+
+const { image, alt = '', eager = false } = Astro.props;
+const url = (width: number) => imageUrl(image).width(width).height(width * 0.625).fit('crop').url();
+---
+
+<img
+	src={url(1200)}
+	srcset={[480, 800, 1200, 1600, 2400].map((width) => `${url(width)} ${width}w`).join(', ')}
+	sizes="(min-width: 52rem) 60vw, 100vw"
+	width="1600"
+	height="1000"
+	alt={alt}
+	loading={eager ? 'eager' : 'lazy'}
+/>
+
+<style>
+	img {
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+	@media (min-width: 52rem) {
+		img {
+			aspect-ratio: 2.2;
+		}
+	}
+</style>

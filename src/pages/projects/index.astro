@@ -1,0 +1,120 @@
+---
+import Title from '../../components/Title.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getProjects, getSections, hasPage } from '../../lib/content';
+import { imageUrl } from '../../lib/sanity';
+
+const sections = await getSections();
+const projects = await getProjects();
+---
+
+<Layout title={sections.projects.heading} paper="projects">
+	<div class="top" data-table>
+		<Title text={sections.projects.heading} />
+		{sections.projects.intro && <p>{sections.projects.intro}</p>}
+	</div>
+	<ul class="rows">
+		{
+			projects.map((project) => (
+				<li data-ai={project.ai ? '' : undefined}>
+					<h2>{hasPage(project) ? <a href={`/projects/${project.slug}`}>{project.title}</a> : project.title}</h2>
+					<div>
+						<p>{project.summary}</p>
+						{project.tech.length > 0 && <p class="tech">{project.tech.join(', ')}</p>}
+						{project.links.length > 0 && (
+							<p class="links">
+								{project.links.map((link) => (
+									<a href={link.url}>{link.label}</a>
+								))}
+							</p>
+						)}
+					</div>
+					{project.cover && (
+						<img
+							src={imageUrl(project.cover).width(480).height(300).fit('crop').url()}
+							alt=""
+							width="240"
+							height="150"
+							loading="lazy"
+						/>
+					)}
+				</li>
+			))
+		}
+	</ul>
+</Layout>
+
+<style>
+	.rows {
+		padding: 0 var(--gutter) clamp(4rem, 9vw, 7rem);
+	}
+	/* Slips of paper, so there is something for the agent to pick up. */
+	li {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1.15fr 1fr 11rem;
+		align-items: start;
+		gap: 0.8rem clamp(1.5rem, 3vw, 3rem);
+		margin-top: -2px;
+		padding: 1.3rem 1.5rem;
+		border: 2px solid var(--ink);
+		background: var(--card);
+	}
+	li:first-child {
+		border-radius: 4px 4px 0 0;
+	}
+	li:last-child {
+		border-radius: 0 0 4px 4px;
+	}
+	h2 {
+		font-size: clamp(1.45rem, 3vw, 2.5rem);
+	}
+	h2 a {
+		text-decoration: none;
+	}
+	h2 a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+	li:has(h2 a):hover {
+		background: var(--rule);
+	}
+	li:has(h2 a):hover h2 a {
+		color: inherit;
+	}
+	li > div {
+		max-width: 34rem;
+	}
+	.tech {
+		margin-top: 0.5rem;
+		font-size: 0.9rem;
+	}
+	.links {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.2rem 1.2rem;
+		width: fit-content;
+		margin-top: 0.5rem;
+		font-weight: 700;
+	}
+	img {
+		border-radius: 2px;
+	}
+	@media (max-width: 62rem) {
+		li {
+			grid-template-columns: 1fr 1.2fr;
+		}
+		img {
+			display: none;
+		}
+	}
+	@media (max-width: 47.5rem) {
+		li {
+			grid-template-columns: minmax(0, 1fr);
+			padding: 1.1rem;
+		}
+	}
+</style>

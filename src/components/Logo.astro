@@ -1,0 +1,35 @@
+---
+import edge from '../art/mark-edge.svg?raw';
+import shapes from '../art/mark.svg?raw';
+---
+
+<svg class="logo" viewBox="470 106 346 422" aria-hidden="true">
+	<path class="edge" d={edge.trim()}></path>
+	<Fragment set:html={shapes} />
+</svg>
+
+<style>
+	.logo {
+		width: 2.1rem;
+		height: auto;
+		overflow: visible;
+		transform-origin: 50% 90%;
+	}
+	.edge {
+		stroke-width: 24;
+	}
+	a:hover .logo {
+		animation: wobble 0.7s;
+	}
+	@keyframes wobble {
+		20% {
+			rotate: -14deg;
+		}
+		45% {
+			rotate: 10deg;
+		}
+		70% {
+			rotate: -5deg;
+		}
+	}
+</style>

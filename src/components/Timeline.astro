@@ -1,0 +1,247 @@
+---
+import { formatDate, formatPeriod, getEducation, getExperience, getSections, toYears } from '../lib/content';
+
+const roles = (await getExperience()).reverse();
+const education = await getEducation();
+const { timeline } = await getSections();
+
+const today = new Date();
+const now = today.getFullYear() + today.getMonth() / 12 + today.getDate() / 365;
+const starts = [...roles.map((r) => toYears(r.start)), ...education.map((e) => toYears(e.date))];
+const first = Math.floor(Math.min(...starts, now));
+const last = today.getFullYear() + 1;
+const years = Array.from({ length: last - first }, (_, i) => first + i);
+
+const percent = (year: number) => `${(((year - first) / (last - first)) * 100).toFixed(2)}%`;
+const span = (start: number, end: number) =>
+	`${((Math.max(end - start, 0.1) / (last - first)) * 100).toFixed(2)}%`;
+---
+
+<section class="timeline" aria-labelledby="timeline-heading">
+	<h2 id="timeline-heading">{timeline.heading}</h2>
+	{timeline.intro && <p class="intro">{timeline.intro}</p>}
+	<div class="chart" data-first={first} data-span={last - first}>
+		<div class="years" style={`--count: ${years.length}`} aria-hidden="true">
+			{years.map((year) => <span>{year}</span>)}
+		</div>
+		<div class="now" style={`left: ${percent(now)}`} aria-hidden="true"><span>Now</span></div>
+		<div class="scrub" aria-hidden="true"><span></span></div>
+		<ul>
+			{
+				roles.map((role, i) => {
+					const start = toYears(role.start);
+					const end = role.end ? toYears(role.end) : now;
+					return (
+						<li>
+							<a
+								class="task"
+								data-say={`${formatPeriod(role.start, role.end)}, ${role.company}`}
+								href={`#${role.id}`}
+								style={`--start: ${percent(start)}; --span: ${span(start, end)}; --color: ${role.color}; --i: ${i}`}
+							>
+								<span class="label">
+									<strong>{role.company}</strong>
+									<span>{role.role}</span>
+									<span class="sr">, {formatPeriod(role.start, role.end)}</span>
+								</span>
+							</a>
+						</li>
+					);
+				})
+			}
+			{
+				education.map((entry) => {
+					const at = (toYears(entry.date) - first) / (last - first);
+					return (
+						<li>
+							<a
+								class:list={['milestone', { flip: at > 0.7 }]}
+								href="#education"
+								data-say={`${formatDate(entry.date)}, ${entry.shortName}`}
+								style={`--start: ${percent(toYears(entry.date))}`}
+							>
+								<span class="label">
+									<strong>{entry.shortName}</strong>
+									<span>{formatDate(entry.date)}</span>
+								</span>
+							</a>
+						</li>
+					);
+				})
+			}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.intro {
+		margin-top: 0.5rem;
+	}
+	.chart {
+		position: relative;
+		margin-top: 1.25rem;
+		padding-bottom: 1.5rem;
+	}
+	.years {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: repeat(var(--count), 1fr);
+		font-size: 0.9rem;
+		font-stretch: 88%;
+		font-variant-numeric: tabular-nums;
+	}
+	.years span {
+		padding: 0.3rem 0.5rem;
+		border-left: 2px solid var(--rule);
+	}
+	.now {
+		position: absolute;
+		inset-block: 0;
+		width: 2px;
+		background: var(--ink);
+	}
+	.now span {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		padding: 0 0.5rem;
+		font-size: 0.85rem;
+		font-weight: 650;
+		line-height: 1.5rem;
+		background: var(--ink);
+		color: var(--card);
+	}
+	ul {
+		position: relative;
+		display: grid;
+		gap: 0.6rem;
+		padding: 2.9rem 0 1.4rem;
+		list-style: none;
+	}
+	li a {
+		display: flex;
+		align-items: center;
+		position: relative;
+		min-height: 3rem;
+		margin-left: var(--start);
+		text-decoration: none;
+	}
+	.task {
+		width: var(--span);
+		padding: 0.5rem 0.9rem;
+	}
+	.task::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+		background: var(--color);
+		transform-origin: left;
+	}
+	.label {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		column-gap: 0.6rem;
+		font-stretch: 92%;
+		line-height: 1.25;
+	}
+	.label strong {
+		font-weight: 700;
+	}
+	li a:hover .label strong {
+		text-decoration: underline;
+	}
+	.milestone {
+		width: fit-content;
+		gap: 0.85rem;
+	}
+	.milestone::before {
+		content: '';
+		flex: none;
+		width: 1.1rem;
+		height: 1.1rem;
+		margin-left: -0.55rem;
+		background: var(--accent);
+		border: 2px solid var(--ink);
+		rotate: 45deg;
+	}
+	.milestone .label {
+		padding-inline: 0.35rem;
+		background: var(--card);
+	}
+	.milestone.flip {
+		flex-direction: row-reverse;
+		margin-left: auto;
+		margin-right: calc(100% - var(--start));
+	}
+	.milestone.flip::before {
+		margin-left: 0;
+		margin-right: -0.55rem;
+	}
+	.scrub {
+		position: absolute;
+		z-index: 1;
+		inset: 0 auto 0 0;
+		width: 2px;
+		background: var(--agent);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.2s;
+	}
+	.scrub.on {
+		opacity: 1;
+	}
+	.scrub span {
+		position: absolute;
+		top: 0;
+		left: 0;
+		padding: 0.1rem 0.5rem;
+		font-size: 0.85rem;
+		font-weight: 650;
+		white-space: nowrap;
+		background: var(--agent);
+		color: var(--on-agent);
+	}
+	.scrub.flip span {
+		left: auto;
+		right: 0;
+	}
+
+	/* Bars are too short to hold their labels here, so the label sits above. */
+	@media (max-width: 52rem) {
+		.years span {
+			padding-inline: 0.25rem;
+		}
+		li .task {
+			display: block;
+			width: auto;
+			min-height: 0;
+			margin-left: 0;
+			padding: 0 0 1.6rem;
+		}
+		.task::before {
+			inset: auto auto 0 var(--start);
+			width: var(--span);
+			height: 1.25rem;
+		}
+		.task .label {
+			width: fit-content;
+			padding-right: 0.5rem;
+			background: var(--card);
+		}
+	}
+
+	/* Bars are drawn when the chart scrolls into view (main.ts adds .drawn). */
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.js) .task::before {
+			transform: scaleX(0);
+			transition: transform 0.9s calc(var(--i) * 0.16s) cubic-bezier(0.2, 0.8, 0.2, 1);
+		}
+		:global(.js) .drawn .task::before {
+			transform: none;
+		}
+	}
+</style>

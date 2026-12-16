@@ -1,0 +1,77 @@
+---
+// A paper cut-out of its owner. The head is separate from the body, so
+// portrait.ts can turn it.
+import bodyEdge from '../art/body-edge.svg?raw';
+import body from '../art/body.svg?raw';
+import figureEdge from '../art/figure-edge.svg?raw';
+import figure from '../art/figure.svg?raw';
+import headEdge from '../art/head-edge.svg?raw';
+import head from '../art/head.svg?raw';
+
+interface Props {
+	label: string;
+	pose?: 'bust' | 'figure';
+}
+
+const { label, pose = 'bust' } = Astro.props;
+const bust = pose === 'bust';
+const viewBox = bust ? '335 112 665 664' : '285 112 790 1152';
+---
+
+<div class:list={['cutout', pose]} role="img" aria-label={label}>
+	<div class="lean">
+		<svg class="nod" {viewBox}><path class="edge" d={headEdge.trim()}></path></svg>
+		<svg {viewBox}>
+			<path class="edge" d={(bust ? bodyEdge : figureEdge).trim()}></path>
+			{/* Neck, for when the head tips far enough to show a gap. */}
+			<path class="skin4" d="M562 500L728 480L706 520L600 590Z"></path>
+		</svg>
+		<svg class="nod" {viewBox} set:html={head} />
+		<svg {viewBox} set:html={bust ? body : figure} />
+	</div>
+</div>
+
+<style>
+	/* Cut off at the bottom only, so it can rise from behind an edge and still
+	   lean out to the sides. */
+	.cutout {
+		position: relative;
+		aspect-ratio: 665 / 664;
+		clip-path: inset(-30% -30% 0);
+		pointer-events: none;
+		user-select: none;
+		-webkit-user-select: none;
+	}
+	.figure {
+		aspect-ratio: 790 / 1152;
+	}
+	.lean,
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+	.lean {
+		/* A little low, so leaning never shows the cut at the bottom. */
+		top: 2.5%;
+		transform-origin: 50% 100%;
+		will-change: transform;
+	}
+	.nod {
+		transform-origin: 42.6% 67%;
+		will-change: transform;
+	}
+	.figure .nod {
+		transform-origin: 42.2% 38.6%;
+	}
+	svg :global(path) {
+		pointer-events: visiblePainted;
+		cursor: grab;
+		touch-action: pan-y;
+	}
+	.cutout:global(.held) svg :global(path) {
+		cursor: grabbing;
+	}
+</style>

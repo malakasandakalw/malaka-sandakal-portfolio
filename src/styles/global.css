@@ -1,0 +1,340 @@
+:root {
+	/* Only the agent has a colour. Everything else is paper and ink. */
+	--home: #dfe2dd; /* the paper of each page */
+	--projects: #cdd3cd;
+	--detail: #d5dbdc;
+	--card: #fafbf8;
+	--ink: #161817;
+	--rule: #c3cac4;
+	--accent: #ffb49c; /* ticks, highlights, buttons */
+	--agent: #d63a12;
+	--on-agent: #fff;
+	--foot: var(--ink);
+	--on-foot: var(--card);
+	--foot-title: var(--home);
+	--cut: var(--card); /* the paper edge left around the portrait */
+	--gutter: clamp(1.1rem, 4vw, 3.5rem);
+	--strip: 3.1rem;
+	--out: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--chunky: 'Dela Gothic One', 'Archivo Variable', sans-serif;
+	color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	font: 480 106.25%/1.5 'Archivo Variable', system-ui, sans-serif;
+	color: var(--ink);
+	-webkit-text-size-adjust: 100%;
+}
+
+/* Every page is a sheet of coloured paper. The agent drags the next one in. */
+[data-paper='home'] {
+	background: var(--home);
+}
+[data-paper='projects'] {
+	background: var(--projects);
+}
+[data-paper='detail'] {
+	background: var(--detail);
+}
+[data-paper='contact'] {
+	background: var(--accent);
+}
+[data-paper='card'] {
+	background: var(--card);
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+	margin: 0;
+}
+
+ul[class],
+ol {
+	padding: 0;
+	list-style: none;
+}
+
+h2 {
+	font: 400 clamp(1.7rem, 3.4vw, 2.7rem) / 1.08 var(--chunky);
+	text-wrap: balance;
+}
+
+h3 {
+	font-size: 1.3rem;
+	font-weight: 750;
+	line-height: 1.15;
+}
+
+p {
+	text-wrap: pretty;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+a:hover {
+	color: var(--agent);
+}
+
+button,
+textarea {
+	font: inherit;
+	color: inherit;
+}
+
+:focus-visible {
+	outline: 3px solid var(--agent);
+	outline-offset: 3px;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+[id] {
+	scroll-margin-top: 2rem;
+}
+
+.wrap {
+	width: 100%;
+	padding-inline: var(--gutter);
+}
+
+/* ---------- titles made of loose letters ---------- */
+
+.loose {
+	display: flex;
+	flex-wrap: wrap;
+	font: 400 1em/1 var(--chunky);
+	user-select: none;
+	-webkit-user-select: none;
+}
+.loose span {
+	display: flex;
+}
+.loose i {
+	position: relative;
+	z-index: 3;
+	font-style: normal;
+	cursor: grab;
+	touch-action: pan-y;
+	will-change: transform;
+}
+.held {
+	z-index: 5 !important;
+	cursor: grabbing;
+}
+/* Hidden until main.ts has put them on the table, so nothing jumps. If the
+   script never comes, they show up anyway. */
+.js:not(.ready) :is(.loose i, .cutout) {
+	opacity: 0;
+	animation: show 0s 4s forwards;
+}
+@keyframes show {
+	to {
+		opacity: 1;
+	}
+}
+
+/* The block at the top of every page but the home page. Global, because the
+   agent carries a copy of the next page's across with it. */
+.top {
+	position: relative;
+	padding: clamp(6rem, 15svh, 9rem) var(--gutter) clamp(2rem, 6svh, 4rem);
+}
+.top .loose {
+	gap: 0 0.26em;
+	/* As big as the longest word allows. */
+	font-size: clamp(1.9rem, calc((100vw - 2 * var(--gutter)) / (var(--longest) * 0.8)), min(10vw, 8.5rem));
+}
+.top > p {
+	max-width: 44rem;
+	margin-top: 2.4rem;
+	font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+	font-weight: 600;
+	line-height: 1.32;
+}
+
+/* Your name on the home page, centred on the table. Global for the same reason. */
+.name {
+	position: absolute;
+	inset: 16rem auto 9.5rem var(--gutter);
+	display: grid;
+	align-content: center;
+	pointer-events: none;
+}
+.next-sheet .name {
+	bottom: calc(9.5rem + var(--strip));
+}
+.name .loose {
+	display: grid;
+	justify-items: start;
+	margin-left: -0.04em;
+	font-size: clamp(3rem, min(10.2vw, 19svh), 12rem);
+	line-height: 0.94;
+}
+.name i {
+	pointer-events: auto;
+	touch-action: none;
+}
+@media (max-width: 47.5rem) {
+	/* Under the portrait, which is 66vw tall. */
+	.name,
+	.next-sheet .name {
+		inset: calc(6.2rem + 65vw) 0 auto;
+	}
+	.name .loose {
+		justify-items: center;
+		margin: 0;
+		font-size: 15.8vw;
+	}
+}
+@media (min-width: 47.51rem) and (max-height: 46rem) {
+	.name {
+		top: 11.6rem;
+		bottom: 8.4rem;
+	}
+	.name .loose {
+		font-size: min(10.2vw, 17svh);
+	}
+	.next-sheet .name {
+		bottom: calc(8.4rem + var(--strip));
+	}
+}
+
+/* ---------- the portrait: flat shapes traced by art/trace.py ---------- */
+
+.cutout {
+	--suit: color-mix(in oklab, #1f3542 62%, var(--foot));
+}
+:is(.cutout, .logo) .ink {
+	fill: #0d1417;
+}
+.hair1 {
+	fill: #26333b;
+}
+.hair2 {
+	fill: #53626d;
+}
+.skin1 {
+	fill: #f6ac6c;
+}
+.skin2 {
+	fill: #d67b39;
+}
+.skin3 {
+	fill: #974f1c;
+}
+.skin4 {
+	fill: #512d19;
+}
+.lip {
+	fill: #b9614a;
+}
+.white {
+	fill: #fbf5ee;
+}
+.suit1 {
+	fill: color-mix(in oklab, var(--suit), #0d1417 45%);
+}
+.suit2 {
+	fill: var(--suit);
+}
+.suit3 {
+	fill: color-mix(in oklab, var(--suit), #a9c3d1 22%);
+}
+.shirt1 {
+	fill: #d3e2f0;
+}
+.shirt2 {
+	fill: #93b7da;
+}
+.fold {
+	fill: none;
+	stroke: #0d1417;
+	stroke-width: 4.5;
+	stroke-linecap: round;
+}
+.fold.thin {
+	stroke: #6f97bd;
+	stroke-width: 3;
+}
+.button {
+	fill: #fbf5ee;
+	stroke: #6f97bd;
+	stroke-width: 2.4;
+}
+/* Whatever was red in the picture takes the agent's colour. */
+.red1 {
+	fill: var(--agent);
+}
+.red2 {
+	fill: color-mix(in oklab, var(--agent), #0d1417 36%);
+}
+.gold {
+	fill: #f4c34e;
+}
+.edge {
+	fill: var(--cut);
+	stroke: var(--cut);
+	stroke-width: 15;
+	stroke-linejoin: round;
+}
+:is(.lid, .crease, .rims, .smile) {
+	fill: none;
+	stroke: #0d1417;
+	stroke-width: 5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.crease {
+	stroke: #974f1c;
+	stroke-width: 2.6;
+}
+.rims {
+	stroke-width: 14;
+}
+.smile {
+	stroke: #512d19;
+	stroke-width: 9;
+}
+
+/* The agent's marker pen. jobs.ts moves --drawn along with the cursor. */
+mark {
+	color: inherit;
+	background: linear-gradient(var(--accent), var(--accent)) 0 60% / var(--drawn, 0%) 78% no-repeat;
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

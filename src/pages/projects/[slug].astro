@@ -1,0 +1,114 @@
+---
+import { PortableText } from 'astro-portabletext';
+import Cover from '../../components/Cover.astro';
+import Figure from '../../components/Figure.astro';
+import Title from '../../components/Title.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getProjects, hasPage } from '../../lib/content';
+
+export async function getStaticPaths() {
+	const projects = (await getProjects()).filter(hasPage);
+	return projects.map((project, i) => ({
+		params: { slug: project.slug },
+		props: { project, next: projects.length > 1 ? projects[(i + 1) % projects.length] : undefined },
+	}));
+}
+
+const { project, next } = Astro.props;
+const { title, summary, role, period, tech, links, cover, body } = project;
+---
+
+<Layout title={title} description={summary} paper="detail">
+	<div class="top" data-table data-project={title}>
+		<Title text={title} />
+		<p>{summary}</p>
+	</div>
+	<article class="wrap">
+		{cover && <Cover image={cover} alt={cover.alt} eager />}
+		<div class="columns">
+			<dl>
+				{role && <div><dt>Role</dt><dd>{role}</dd></div>}
+				{period && <div><dt>Period</dt><dd>{period}</dd></div>}
+				{tech.length > 0 && <div><dt>Built with</dt><dd>{tech.join(', ')}</dd></div>}
+				{
+					links.length > 0 && (
+						<div>
+							<dt>Links</dt>
+							{links.map((link) => <dd><a href={link.url}>{link.label}</a></dd>)}
+						</div>
+					)
+				}
+			</dl>
+			<div class="prose"><PortableText value={body} components={{ type: { image: Figure } }} /></div>
+		</div>
+		{next && <p class="next">Next project <a href={`/projects/${next.slug}`}>{next.title}</a></p>}
+	</article>
+</Layout>
+
+<style>
+	article {
+		padding-bottom: clamp(4rem, 8vw, 6rem);
+	}
+	.columns {
+		display: grid;
+		grid-template-columns: minmax(12rem, 1fr) 2fr;
+		gap: 2rem 3rem;
+		margin-top: clamp(2rem, 4vw, 3.5rem);
+	}
+	dl {
+		display: grid;
+		gap: 1.1rem;
+		align-content: start;
+	}
+	dt {
+		font-weight: 750;
+	}
+	.prose {
+		max-width: 42rem;
+		font-size: 1.12rem;
+	}
+	.prose :global(* + *) {
+		margin-top: 1rem;
+	}
+	.prose :global(li) {
+		margin-top: 0.4rem;
+	}
+	.prose :global(mark) {
+		margin: 0;
+	}
+	.prose :global(h2) {
+		margin-top: 2.8rem;
+		font-size: 1.6rem;
+	}
+	.prose :global(h3) {
+		margin-top: 2rem;
+	}
+	.prose :global(blockquote) {
+		margin-inline: 0;
+		font-size: 1.25rem;
+		font-weight: 650;
+	}
+	.prose :global(img) {
+		margin-block: 2rem;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+	}
+	.next {
+		display: grid;
+		justify-items: start;
+		gap: 0.3rem;
+		margin-top: clamp(3rem, 6vw, 5rem);
+		padding-top: 1.5rem;
+		border-top: 2px solid var(--ink);
+		font-weight: 700;
+	}
+	.next a {
+		font: 400 clamp(1.7rem, 5vw, 4rem) / 1.05 var(--chunky);
+		text-decoration: none;
+	}
+	@media (max-width: 52rem) {
+		.columns {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

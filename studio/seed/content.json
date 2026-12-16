@@ -1,0 +1,418 @@
+[
+	{
+		"_id": "siteSettings",
+		"_type": "siteSettings",
+		"name": "Malaka Sandakal",
+		"role": "Full-Stack Developer",
+		"headline": "I build maps, schedulers and social tools for the web.",
+		"intro": "Full-stack developer with a First Class degree in software engineering and 3+ years of shipping production web applications. I work mostly in React, Next.js, Angular, Node.js and PostgreSQL.",
+		"location": "Bandarawela, Sri Lanka",
+		"email": "malakasandakalw@gmail.com",
+		"links": [
+			{
+				"label": "GitHub",
+				"url": "https://github.com/malakasandakalw"
+			},
+			{
+				"label": "LinkedIn",
+				"url": "https://www.linkedin.com/in/malakasandakal"
+			}
+		],
+		"seoTitle": "Malaka Sandakal, Full-Stack Developer",
+		"seoDescription": "Portfolio of Malaka Sandakal, a full-stack developer in Sri Lanka building GIS mapping, scheduling and AI-assisted web applications with React, Next.js, Angular, Node.js and PostgreSQL."
+	},
+	{
+		"_id": "sectionText",
+		"_type": "sectionText",
+		"timeline": {
+			"heading": "Timeline"
+		},
+		"work": {
+			"heading": "Work"
+		},
+		"education": {
+			"heading": "Education"
+		},
+		"projects": {
+			"heading": "Projects"
+		},
+		"moreProjects": {
+			"heading": "More projects"
+		},
+		"skills": {
+			"heading": "Skills"
+		},
+		"contact": {
+			"heading": "Have something to build?",
+			"intro": "Email is the quickest way to reach me."
+		}
+	},
+	{
+		"_id": "skills-frontend",
+		"_type": "skillGroup",
+		"name": "Frontend",
+		"items": [
+			"React",
+			"Next.js",
+			"Angular",
+			"Redux",
+			"Tailwind CSS",
+			"Angular Material",
+			"Ant Design",
+			"HTML5",
+			"CSS3",
+			"Remix"
+		],
+		"order": 10
+	},
+	{
+		"_id": "skills-backend",
+		"_type": "skillGroup",
+		"name": "Backend",
+		"items": [
+			"Node.js",
+			"Express.js",
+			"RESTful API design"
+		],
+		"order": 20
+	},
+	{
+		"_id": "skills-databases",
+		"_type": "skillGroup",
+		"name": "Databases",
+		"items": [
+			"PostgreSQL (triggers, stored procedures)",
+			"MongoDB"
+		],
+		"order": 30
+	},
+	{
+		"_id": "skills-gis-mapping",
+		"_type": "skillGroup",
+		"name": "GIS & mapping",
+		"items": [
+			"OpenLayers",
+			"Multi-projection maps (SLD99, WGS84, Kandawala)",
+			"CAD/DXF handling"
+		],
+		"order": 40
+	},
+	{
+		"_id": "skills-ai-automation",
+		"_type": "skillGroup",
+		"name": "AI & automation",
+		"items": [
+			"DeepSeek AI",
+			"AWS Rekognition",
+			"Vapi voice agents",
+			"n8n workflows"
+		],
+		"order": 50
+	},
+	{
+		"_id": "skills-cms-plugins",
+		"_type": "skillGroup",
+		"name": "CMS & plugins",
+		"items": [
+			"WordPress plugins (React)",
+			"Shopify plugins (Remix)",
+			"Astro"
+		],
+		"order": 60
+	},
+	{
+		"_id": "skills-languages",
+		"_type": "skillGroup",
+		"name": "Languages",
+		"items": [
+			"JavaScript (ES6+)",
+			"TypeScript",
+			"Python"
+		],
+		"order": 70
+	},
+	{
+		"_id": "skills-devops-tools",
+		"_type": "skillGroup",
+		"name": "DevOps & tools",
+		"items": [
+			"Git",
+			"GitHub",
+			"GitHub Actions",
+			"CI/CD",
+			"Agile/Scrum"
+		],
+		"order": 80
+	},
+	{
+		"_id": "education-bsc",
+		"_type": "education",
+		"qualification": "BSc (Hons) Software Engineering",
+		"shortName": "BSc, First Class",
+		"result": "First Class",
+		"institution": "Cardiff Metropolitan University, UK, delivered via ICBT Campus, Sri Lanka",
+		"date": "2025-02"
+	},
+	{
+		"_id": "experience-ceydigital",
+		"_type": "experience",
+		"company": "Ceydigital (PVT) LTD",
+		"role": "Associate Software Engineer",
+		"start": "2021",
+		"end": "2024",
+		"summary": "Full-stack developer on Worklenz, an open-source project and resource management platform with 10,000+ active users.",
+		"highlights": [
+			"Engineered a Gantt chart scheduler from scratch, without any charting library, to show task dependencies and resource allocation across projects.",
+			"Architected and built several full-stack modules across the Angular frontend and the Express.js and PostgreSQL backend.",
+			"Designed PostgreSQL triggers and stored procedures to enforce business rules and speed up high-throughput queries.",
+			"Built the RESTful APIs connecting the Angular frontend to the Express backend.",
+			"Took part in sprint planning, code reviews and iterative delivery in a cross-functional team of 5+ engineers."
+		]
+	},
+	{
+		"_id": "experience-freelance",
+		"_type": "experience",
+		"company": "Self-employed",
+		"role": "Freelance Frontend Developer",
+		"start": "2023",
+		"summary": "Two GIS web applications for municipal and surveying clients in Sri Lanka.",
+		"highlights": [
+			"Developed a GIS web application for the Bandarawela and Mount Lavinia Municipal Councils, in active use at both for digitalizing urban data.",
+			"Built layer management, geometry creation and editing, feature querying, and CAD, DXF, CSV and Excel import with Angular and OpenLayers.",
+			"Engineered support for multiple map projections (SLD99, WGS84, Kandawala) and automated tenement file generation for surveyors.",
+			"Delivered a second, pre-release GIS platform for a surveying firm, with area capture tools and CAD export.",
+			"Designed responsive interfaces so every map interaction works across devices."
+		]
+	},
+	{
+		"_id": "experience-skalafy",
+		"_type": "experience",
+		"company": "Skalafy (PVT) LTD",
+		"role": "Associate Software Engineer",
+		"start": "2024-08",
+		"summary": "Frontend lead on Socialic, an AI-powered social media scheduling platform currently in beta.",
+		"highlights": [
+			"Engineered the full Socialic frontend from scratch in Next.js and TypeScript, with one publishing workflow for 7 social networks.",
+			"Integrated DeepSeek AI for content suggestions, description enhancement and comment reply recommendations.",
+			"Built an image pipeline on AWS Rekognition that reads uploaded images and drafts post content from them.",
+			"Developed an AI agent workflow that proposes posts for the user to approve.",
+			"Added media picking from Google Drive, OneDrive and Dropbox inside the scheduling workflow.",
+			"Independently built the Socialic WordPress plugin (React) and Shopify plugin (Remix and React).",
+			"Managed state with Redux, and cut initial load times with code splitting, memoization and lazy loading.",
+			"Contributed to CI/CD pipelines with GitHub Actions in an Agile team."
+		]
+	},
+	{
+		"_id": "project-ai-voice-agent",
+		"_type": "project",
+		"title": "AI voice agent and workflow automation",
+		"summary": "Voice agents built on Vapi, connected to n8n workflows that take over manual steps in handling customers.",
+		"featured": false,
+		"order": 50,
+		"tech": [
+			"Vapi",
+			"n8n",
+			"Node.js"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "ai-voice-agent"
+		},
+		"ai": true
+	},
+	{
+		"_id": "project-asmr-recommendation-engine",
+		"_type": "project",
+		"title": "ASMR recommendation engine",
+		"summary": "A machine learning engine that personalises ASMR video suggestions.",
+		"featured": false,
+		"order": 60,
+		"tech": [
+			"Python",
+			"Machine learning"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "asmr-recommendation-engine"
+		}
+	},
+	{
+		"_id": "project-custom-pos-systems",
+		"_type": "project",
+		"title": "Custom POS systems",
+		"summary": "Point-of-sale systems for three separate businesses, each built to its own requirements, with real-time transactions and billing.",
+		"featured": false,
+		"order": 40,
+		"tech": [
+			"Next.js",
+			"React",
+			"Node.js"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "custom-pos-systems"
+		}
+	},
+	{
+		"_id": "project-municipal-gis",
+		"_type": "project",
+		"title": "Municipal GIS platform",
+		"summary": "A web mapping application used by the Bandarawela and Mount Lavinia Municipal Councils to digitalize urban data.",
+		"featured": true,
+		"order": 20,
+		"role": "Freelance frontend developer",
+		"period": "2023 to now",
+		"tech": [
+			"Angular",
+			"OpenLayers"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "municipal-gis"
+		},
+		"coverAlt": "Illustration of a land parcel map with one parcel selected",
+		"body": [
+			{
+				"style": "normal",
+				"text": "Two municipal councils use this application to turn urban records into map data they can query and edit in the browser."
+			},
+			{
+				"style": "h2",
+				"text": "Spatial tools"
+			},
+			{
+				"style": "normal",
+				"text": "Staff can manage layers, draw and edit geometry, query features, and import CAD, DXF, CSV and Excel files."
+			},
+			{
+				"style": "h2",
+				"text": "Local projections"
+			},
+			{
+				"style": "normal",
+				"text": "Sri Lankan survey data comes in several coordinate systems. The map supports SLD99, WGS84 (EPSG:4326) and Kandawala, and generates tenement files automatically for surveying work."
+			},
+			{
+				"style": "h2",
+				"text": "A second platform for surveyors"
+			},
+			{
+				"style": "normal",
+				"text": "I went on to deliver a separate, pre-release platform for a Sri Lankan surveying firm, with area capture tools and CAD file export."
+			}
+		]
+	},
+	{
+		"_id": "project-mushroom-edibility-classifier",
+		"_type": "project",
+		"title": "Mushroom edibility classifier",
+		"summary": "A supervised model that classifies whether a mushroom is edible, from data preparation through to evaluation.",
+		"featured": false,
+		"order": 70,
+		"tech": [
+			"Python",
+			"scikit-learn"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "mushroom-edibility-classifier"
+		}
+	},
+	{
+		"_id": "project-socialic",
+		"_type": "project",
+		"title": "Socialic",
+		"summary": "An AI-powered social media scheduler that publishes to seven networks from one workflow.",
+		"featured": true,
+		"order": 10,
+		"role": "Frontend lead at Skalafy",
+		"period": "2024 to now, in beta",
+		"tech": [
+			"Next.js",
+			"TypeScript",
+			"Redux",
+			"DeepSeek AI",
+			"AWS Rekognition"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "socialic"
+		},
+		"coverAlt": "Illustration of a week calendar filled with scheduled posts",
+		"body": [
+			{
+				"style": "normal",
+				"text": "Socialic schedules posts to Facebook, Instagram, LinkedIn, YouTube, TikTok, Threads and Pinterest. I built the whole frontend from scratch."
+			},
+			{
+				"style": "h2",
+				"text": "Writing with AI"
+			},
+			{
+				"style": "normal",
+				"text": "DeepSeek suggests content, improves post descriptions and recommends replies to comments. Upload an image, and a pipeline built on AWS Rekognition reads it and drafts a post to go with it. An agent workflow goes a step further, proposing posts for the user to approve."
+			},
+			{
+				"style": "h2",
+				"text": "Media from anywhere"
+			},
+			{
+				"style": "normal",
+				"text": "Users can pick files from Google Drive, OneDrive and Dropbox without leaving the scheduler."
+			},
+			{
+				"style": "h2",
+				"text": "WordPress and Shopify"
+			},
+			{
+				"style": "normal",
+				"text": "I also built the two plugins that bring Socialic into other platforms: one for WordPress in React, and one for Shopify in Remix and React."
+			}
+		],
+		"demo": "posts",
+		"ai": true
+	},
+	{
+		"_id": "project-worklenz-scheduler",
+		"_type": "project",
+		"title": "Worklenz scheduler",
+		"summary": "A Gantt chart engine written without a charting library, for an open-source project management platform with 10,000+ active users.",
+		"featured": true,
+		"order": 30,
+		"role": "Full-stack developer at Ceydigital",
+		"period": "2021 to 2024",
+		"tech": [
+			"Angular",
+			"Node.js",
+			"Express.js",
+			"PostgreSQL"
+		],
+		"slug": {
+			"_type": "slug",
+			"current": "worklenz-scheduler"
+		},
+		"coverAlt": "Illustration of a Gantt chart with linked tasks",
+		"body": [
+			{
+				"style": "normal",
+				"text": "Worklenz is an open-source platform for managing projects and resources. I worked on it as a full-stack developer in a team of 5+ engineers."
+			},
+			{
+				"style": "h2",
+				"text": "The scheduler"
+			},
+			{
+				"style": "normal",
+				"text": "The scheduler shows task dependencies and resource allocation across projects. I engineered it from scratch, with no third-party charting library."
+			},
+			{
+				"style": "h2",
+				"text": "Behind it"
+			},
+			{
+				"style": "normal",
+				"text": "I built full-stack modules across the Angular frontend and Express.js backend, and wrote PostgreSQL triggers and stored procedures to enforce business rules and keep high-throughput queries fast."
+			}
+		]
+	}
+]

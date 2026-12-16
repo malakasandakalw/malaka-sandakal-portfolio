@@ -1,0 +1,113 @@
+---
+import type { Sections, Site } from '../lib/content';
+
+interface Props {
+	site: Site;
+	text: Sections['contact'];
+}
+
+const { site, text } = Astro.props;
+const firstName = site.name.split(' ')[0];
+---
+
+<footer id="contact">
+	<div class="wrap">
+		<div>
+			<h2>{text.heading}</h2>
+			{text.intro && <p>{text.intro}</p>}
+			<a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+			<ul class="links">
+				{site.phone && <li><a href={`tel:${site.phone.replace(/[^\d+]/g, '')}`}>{site.phone}</a></li>}
+				{site.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
+				{site.location && <li>{site.location}</li>}
+			</ul>
+		</div>
+		<form class="letter" action={`mailto:${site.email}`} data-to={site.email} data-name={firstName}>
+			<label for="letter">To {firstName}</label>
+			<textarea id="letter" name="body" rows="7" required></textarea>
+			<button>Open in your email app</button>
+		</form>
+	</div>
+</footer>
+
+<style>
+	footer {
+		position: relative;
+		background: var(--foot);
+		color: var(--on-foot);
+	}
+	.wrap {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, 30rem);
+		gap: 3rem clamp(2rem, 6vw, 6rem);
+		padding-block: clamp(4rem, 9vw, 7rem);
+	}
+	h2 {
+		font-size: clamp(2rem, 4.6vw, 3.9rem);
+		color: var(--foot-title);
+	}
+	p {
+		margin-top: 1.2rem;
+	}
+	a:hover {
+		color: var(--foot-title);
+	}
+	.email {
+		display: inline-block;
+		margin-top: 0.4rem;
+		font-size: clamp(1.05rem, 1.9vw, 1.5rem);
+		font-weight: 700;
+		overflow-wrap: anywhere;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1.8rem;
+		margin-top: clamp(2rem, 5vw, 4rem);
+	}
+	.letter {
+		display: grid;
+		align-self: start;
+		padding: 1.1rem 1.4rem 1.3rem;
+		background: var(--card);
+		color: var(--ink);
+		border-radius: 3px;
+	}
+	label {
+		font-weight: 700;
+	}
+	/* Ruled like writing paper: one line of text to one rule. */
+	textarea {
+		width: 100%;
+		margin-block: 0.4rem 1rem;
+		padding: 0;
+		border: 0;
+		line-height: 2rem;
+		resize: vertical;
+		background: repeating-linear-gradient(transparent 0 calc(2rem - 2px), var(--rule) calc(2rem - 2px) 2rem) local;
+	}
+	textarea:focus-visible {
+		outline: none;
+		background-image: repeating-linear-gradient(
+			transparent 0 calc(2rem - 2px),
+			var(--ink) calc(2rem - 2px) 2rem
+		);
+	}
+	.letter button {
+		justify-self: start;
+		padding: 0.5rem 1rem;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+		background: var(--accent);
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.letter button:hover {
+		background: var(--rule);
+	}
+	@media (max-width: 56rem) {
+		.wrap {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

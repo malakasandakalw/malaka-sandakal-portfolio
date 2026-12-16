@@ -1,0 +1,25 @@
+---
+// An image inside a project write-up.
+import type { SanityImageObject } from '@sanity/image-url';
+import { imageUrl } from '../lib/sanity';
+
+interface Props {
+	node: SanityImageObject & { alt?: string };
+}
+
+const { node } = Astro.props;
+// Skip an image block that was added but never given a picture.
+const image = node.asset ? imageUrl(node).fit('max') : undefined;
+---
+
+{
+	image && (
+		<img
+			src={image.width(1200).url()}
+			srcset={`${image.width(700).url()} 700w, ${image.width(1400).url()} 1400w`}
+			sizes="(min-width: 52rem) 40rem, 100vw"
+			alt={node.alt ?? ''}
+			loading="lazy"
+		/>
+	)
+}

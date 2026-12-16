@@ -1,0 +1,107 @@
+---
+// Temporary, and only on the dev server: try colour palettes on the real site.
+// Once one is chosen, its values go into global.css and this file goes away.
+const names = { stone: 'Stone', night: 'Night', garden: 'Garden', royal: 'Royal', pink: 'Old pink' };
+---
+
+<div class="palettes" transition:persist="palettes">
+	{Object.entries(names).map(([id, name]) => <button type="button" data-palette={id}>{name}</button>)}
+</div>
+
+<script>
+	const apply = () => {
+		const now = localStorage.getItem('palette') ?? 'stone';
+		document.documentElement.dataset.palette = now;
+		for (const el of document.querySelectorAll<HTMLElement>('.palettes button')) {
+			el.setAttribute('aria-pressed', String(el.dataset.palette === now));
+		}
+	};
+	document.addEventListener('click', (event) => {
+		const id = (event.target as Element).closest<HTMLElement>('.palettes button')?.dataset.palette;
+		if (!id) return;
+		localStorage.setItem('palette', id);
+		apply();
+	});
+	document.addEventListener('astro:after-swap', apply);
+	apply();
+</script>
+
+<style is:global>
+	[data-palette='night'] {
+		color-scheme: dark;
+		--home: #13213f;
+		--projects: #102a3a;
+		--detail: #1c2550;
+		--card: #1f3159;
+		--ink: #edf1fb;
+		--rule: #35497a;
+		--accent: #3f5da8;
+		--agent: #ff9166;
+		--on-agent: #1d0e07;
+		--foot: #0b142a;
+		--on-foot: #edf1fb;
+		--foot-title: #ff9166;
+		--cut: #edf1fb;
+	}
+	[data-palette='garden'] {
+		--home: #cbdecb;
+		--projects: #e6dfa9;
+		--detail: #b7d2dc;
+		--card: #f8fbf5;
+		--ink: #10322a;
+		--rule: #c5dac8;
+		--accent: #f4c34e;
+		--agent: #cf3b14;
+	}
+	[data-palette='royal'] {
+		color-scheme: dark;
+		--home: #1d43d1;
+		--projects: #1736ab;
+		--detail: #2b2f9e;
+		--card: #15309a;
+		--ink: #fff;
+		--rule: #4463da;
+		--accent: #0b1d63;
+		--agent: #ffd64d;
+		--on-agent: #161a33;
+		--foot: #0b1d63;
+		--on-foot: #fff;
+		--foot-title: #ffd64d;
+		--cut: #fff;
+	}
+	[data-palette='pink'] {
+		--home: #f3b7c4;
+		--projects: #ffc53a;
+		--detail: #a9c8ff;
+		--card: #fff6f4;
+		--ink: #560f1f;
+		--rule: #f3b7c4;
+		--accent: #ffc53a;
+		--agent: #2340f0;
+	}
+	.palettes {
+		position: fixed;
+		z-index: 25;
+		right: 0.8rem;
+		bottom: calc(var(--strip) + 0.8rem);
+		display: grid;
+		padding: 0.4rem;
+		border-radius: 5px;
+		background: #fff;
+		color: #111;
+		outline: 1px solid #111;
+		font-size: 0.85rem;
+	}
+	.palettes button {
+		padding: 0.2rem 0.6rem;
+		border: 0;
+		border-radius: 3px;
+		background: none;
+		text-align: left;
+		cursor: pointer;
+	}
+	.palettes button[aria-pressed='true'] {
+		background: #111;
+		color: #fff;
+	}
+</style>

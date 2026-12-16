@@ -1,0 +1,183 @@
+---
+// The second cursor, the sheet it drags across, and its strip of jobs. All of
+// it stays in place from page to page. agent.ts does the rest.
+---
+
+<div class="next-sheet" hidden aria-hidden="true" transition:persist="sheet"></div>
+
+<aside class="strip" aria-label="The agent" transition:persist="strip">
+	<p>Give the agent a job:</p>
+	<div class="jobs"></div>
+	<details class="runs" hidden>
+		<summary></summary>
+		<div>
+			<h2>What it did</h2>
+			<ol></ol>
+			<p>This one follows simple rules. The ones I build for work use language models.</p>
+		</div>
+	</details>
+</aside>
+
+<div class="agent" aria-hidden="true" transition:persist="agent">
+	<svg viewBox="0 0 28 32"><path d="M3 2.5 25 17l-10.4 1.8L9 28.5z"></path></svg>
+	<span>agent</span>
+</div>
+
+<style is:global>
+	html:not(.js) :is(.strip, .agent) {
+		display: none;
+	}
+	.js body {
+		padding-bottom: var(--strip);
+	}
+
+	.agent {
+		position: fixed;
+		z-index: 30;
+		left: 0;
+		top: 0;
+		pointer-events: none;
+		will-change: transform;
+	}
+	.agent svg {
+		display: block;
+		width: 1.75rem;
+		margin: -0.15rem 0 0 -0.2rem;
+		overflow: visible;
+		transform-origin: 10% 8%;
+		transition: scale 0.12s;
+	}
+	.agent.grip svg {
+		scale: 0.82;
+	}
+	.agent path {
+		fill: var(--agent);
+		stroke: var(--card);
+		stroke-width: 2.5;
+		stroke-linejoin: round;
+	}
+	.agent span {
+		position: absolute;
+		left: 1.5rem;
+		top: 1.55rem;
+		padding: 0.12rem 0.55rem 0.18rem;
+		border-radius: 2px 9px 9px 9px;
+		background: var(--agent);
+		color: var(--on-agent);
+		font-size: 0.88rem;
+		font-weight: 650;
+		white-space: nowrap;
+	}
+	.agent.flip span {
+		left: auto;
+		right: 0.3rem;
+		border-radius: 9px 2px 9px 9px;
+	}
+
+	.next-sheet {
+		position: fixed;
+		z-index: 20;
+		inset: 0;
+		overflow: hidden;
+		border-inline: 2px solid var(--ink);
+		will-change: transform;
+	}
+
+	.strip {
+		position: fixed;
+		z-index: 22;
+		inset: auto 0 0;
+		display: flex;
+		align-items: center;
+		gap: 0 1.5rem;
+		height: var(--strip);
+		padding-inline: var(--gutter);
+		background: var(--agent);
+		color: var(--on-agent);
+		white-space: nowrap;
+	}
+	.strip :focus-visible {
+		outline-color: var(--on-agent);
+	}
+	.jobs {
+		display: flex;
+		flex: 1;
+		align-items: center;
+		gap: 1.5rem;
+		min-width: 0;
+		height: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.jobs button {
+		padding: 0.3rem 0;
+		border: 0;
+		background: none;
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.2em;
+		cursor: pointer;
+	}
+	.jobs button:hover {
+		text-decoration-color: transparent;
+	}
+	.runs {
+		position: relative;
+		font-size: 0.88rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.runs summary {
+		display: flex;
+		gap: 1rem;
+		cursor: pointer;
+	}
+	.runs summary:hover {
+		text-decoration: underline;
+	}
+	.runs > div {
+		position: absolute;
+		right: 0;
+		bottom: calc(100% + 1.3rem);
+		width: min(21rem, calc(100vw - 2 * var(--gutter)));
+		padding: 1rem 1.1rem;
+		border-radius: 4px;
+		background: var(--agent);
+		white-space: normal;
+	}
+	.runs h2 {
+		font: 700 1rem/1.3 'Archivo Variable', sans-serif;
+	}
+	.runs ol {
+		margin-block: 0.5rem 0.8rem;
+	}
+	.runs li {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 0.25rem;
+		border-top: 1px solid;
+	}
+	@media (max-width: 62rem) {
+		.strip > p {
+			display: none;
+		}
+	}
+	@media (max-width: 84rem) {
+		.runs summary span + span {
+			display: none;
+		}
+		.runs summary {
+			max-width: 7.5rem;
+		}
+		.runs summary span {
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+	@media (max-width: 47.5rem) {
+		.runs {
+			display: none;
+		}
+	}
+</style>

@@ -12,6 +12,14 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^7.5.1"
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
+    "@sanity/client": "^8.18.0",
+    "@sanity/image-url": "^2.2.0",
+    "astro": "^7.5.1",
+    "astro-portabletext": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
   }
 }

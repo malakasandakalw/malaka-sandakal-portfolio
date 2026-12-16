@@ -1,0 +1,53 @@
+---
+import type { Sections, Site } from '../lib/content';
+
+interface Props {
+	site: Site;
+	text: Sections['contact'];
+}
+
+const { site, text } = Astro.props;
+---
+
+<footer>
+	<div class="wrap">
+		<h2><a href="/contact">{text.heading}</a></h2>
+		<ul class="links">
+			<li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+			{site.links.map((link) => <li><a href={link.url}>{link.label}</a></li>)}
+			{site.location && <li>{site.location}</li>}
+		</ul>
+	</div>
+</footer>
+
+<style>
+	footer {
+		position: relative;
+		background: var(--foot);
+		color: var(--on-foot);
+	}
+	.wrap {
+		padding-block: clamp(3.5rem, 8vw, 6rem) clamp(2.5rem, 5vw, 4rem);
+	}
+	h2 {
+		font-size: clamp(2rem, 5.6vw, 5rem);
+		color: var(--foot-title);
+	}
+	h2 a {
+		text-decoration-thickness: 0.06em;
+		text-underline-offset: 0.14em;
+	}
+	a:hover {
+		color: var(--foot-title);
+		text-decoration-color: transparent;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 2rem;
+		margin-top: clamp(2rem, 5vw, 3.5rem);
+	}
+	li {
+		overflow-wrap: anywhere;
+	}
+</style>

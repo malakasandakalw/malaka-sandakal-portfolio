@@ -1,0 +1,100 @@
+---
+import Logo from './Logo.astro';
+import type { Site } from '../lib/content';
+
+interface Props {
+	site: Site;
+}
+
+const { site } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const country = site.location?.split(',').pop()!.trim();
+const here = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<header class="bar">
+	{
+		path === '/' ? (
+			<span class="what">
+				<Logo />
+				{site.role}
+			</span>
+		) : (
+			<a class="what" href="/">
+				<Logo />
+				{site.name}
+			</a>
+		)
+	}
+	<nav aria-label="Main">
+		<a href="/projects" aria-current={here('/projects')}>Projects</a>
+		<a href="/about" aria-current={here('/about')}>About</a>
+		<a href="/contact" aria-current={here('/contact')}>Contact</a>
+	</nav>
+	<p>
+		{site.availability && <span>{site.availability}</span>}
+		<span class="clock"><time data-zone={site.timezone}></time>{country && ` in ${country}`}</span>
+	</p>
+</header>
+
+<style>
+	.bar {
+		position: absolute;
+		z-index: 21;
+		inset: 0 0 auto;
+		display: grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		gap: 0.3rem 1.5rem;
+		padding: 0.6rem var(--gutter);
+		font-weight: 650;
+	}
+	.what {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		justify-self: start;
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		gap: 1.6rem;
+	}
+	nav a {
+		text-decoration-color: transparent;
+	}
+	nav a:is(:hover, [aria-current]) {
+		text-decoration-color: currentColor;
+	}
+	p {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: end;
+		gap: 0 1.5rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	:global(html:not(.js)) .clock {
+		display: none;
+	}
+	@media (max-width: 47.5rem) {
+		.bar {
+			grid-template-columns: 1fr auto;
+			font-size: 0.95rem;
+		}
+		.what {
+			white-space: nowrap;
+		}
+		nav {
+			gap: 1rem;
+		}
+		.bar p {
+			display: none;
+		}
+	}
+	@media (max-width: 30rem) {
+		.what {
+			grid-column: 1 / -1;
+		}
+	}
+</style>
