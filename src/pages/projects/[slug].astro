@@ -2,6 +2,7 @@
 import { PortableText } from 'astro-portabletext';
 import Cover from '../../components/Cover.astro';
 import Figure from '../../components/Figure.astro';
+import Results from '../../components/Results.astro';
 import Title from '../../components/Title.astro';
 import Layout from '../../layouts/Layout.astro';
 import { getProjects, hasPage } from '../../lib/content';
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { project, next } = Astro.props;
-const { title, summary, role, period, tech, links, cover, body } = project;
+const { title, summary, role, period, tech, links, results, cover, body } = project;
 ---
 
 <Layout title={title} description={summary} paper="detail">
@@ -25,6 +26,7 @@ const { title, summary, role, period, tech, links, cover, body } = project;
 	</div>
 	<article class="wrap">
 		{cover && <Cover image={cover} alt={cover.alt} eager />}
+		{results.length > 0 && <Results results={results} />}
 		<div class="columns">
 			<dl>
 				{role && <div><dt>Role</dt><dd>{role}</dd></div>}
@@ -48,6 +50,9 @@ const { title, summary, role, period, tech, links, cover, body } = project;
 <style>
 	article {
 		padding-bottom: clamp(4rem, 8vw, 6rem);
+	}
+	article > :global(img + .results) {
+		margin-top: 1.5rem;
 	}
 	.columns {
 		display: grid;

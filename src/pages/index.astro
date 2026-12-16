@@ -17,8 +17,8 @@ const label = (demo: Project['demo'], fallback: string) => {
 		href: project && hasPage(project) ? `/projects/${project.slug}` : undefined,
 	};
 };
-const lessons = label('lessons', 'Climate finance LMS');
-const plot = label('plot', 'Land survey app');
+const lessons = label('lessons', 'Climate Learning Platform');
+const plot = label('plot', 'VertexT');
 const posts = label('posts', 'Socialic');
 const featured = projects.filter((project) => project.featured && hasPage(project)).slice(0, 4);
 ---
@@ -31,7 +31,11 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 				{
 					[1, 2, 3, 4].map((n) => (
 						<li>
-							<button type="button" aria-pressed={n === 1 ? 'true' : 'false'}>
+							<button
+								type="button"
+								aria-pressed={n === 1 ? 'true' : 'false'}
+								aria-disabled={n > 2 ? 'true' : 'false'}
+							>
 								Lesson {n}
 							</button>
 						</li>
@@ -39,12 +43,14 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 				}
 			</ol>
 			<div class="progress"><i></i></div>
+			<p class="certificate" role="status"></p>
 		</section>
 
 		<section class="thing land" aria-label={plot.title}>
 			<h2><a href={plot.href}>{plot.title}</a> <output></output></h2>
 			<svg viewBox="0 0 260 170" aria-hidden="true">
 				<polygon points="34,28 214,14 236,132 58,148"></polygon>
+				<text></text><text></text><text></text><text></text>
 				{
 					[[34, 28], [214, 14], [236, 132], [58, 148]].map(([x, y]) => (
 						<rect class="corner" x={x - 7.5} y={y - 7.5} width="15" height="15" />
@@ -146,6 +152,10 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 	.lms button[aria-pressed='true']::before {
 		background: var(--accent);
 	}
+	/* Lessons open in order, as they do in the real one. */
+	.lms button[aria-disabled='true'] {
+		opacity: 0.5;
+	}
 	/* The tick, in the colour of the text. */
 	.lms button::after {
 		content: '';
@@ -178,6 +188,24 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 		transition: transform 0.6s var(--out);
 	}
 
+	/* Stamped over the full bar. */
+	.certificate {
+		position: absolute;
+		right: 0;
+		bottom: -0.55rem;
+		padding: 0.1rem 0.7rem;
+		border-radius: 3px;
+		background: var(--agent);
+		color: var(--on-agent);
+		font-weight: 700;
+		rotate: -5deg;
+		transition: scale 0.3s var(--out);
+	}
+	.certificate:empty {
+		scale: 1.7;
+		visibility: hidden;
+	}
+
 	.land {
 		left: calc(var(--gutter) + 17rem);
 		top: 5rem;
@@ -200,6 +228,15 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 		stroke: var(--ink);
 		stroke-width: 2.5;
 		stroke-linejoin: round;
+	}
+	/* The length of each side, the way a survey plan shows it. */
+	.land text {
+		font-size: 12px;
+		font-weight: 600;
+		text-anchor: middle;
+		dominant-baseline: central;
+		fill: var(--ink);
+		pointer-events: none;
 	}
 	.corner {
 		fill: var(--accent);
@@ -321,6 +358,9 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 		.land svg {
 			width: 10.5rem;
 		}
+		.land text {
+			display: none;
+		}
 		.day {
 			height: 3.9rem;
 		}
@@ -352,6 +392,9 @@ const featured = projects.filter((project) => project.featured && hasPage(projec
 			left: auto;
 			right: var(--gutter);
 			width: 10.5rem;
+		}
+		.land text {
+			display: none;
 		}
 		.day {
 			padding-inline: 0.25rem;

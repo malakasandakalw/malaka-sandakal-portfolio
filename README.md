@@ -33,11 +33,17 @@ npm run seed     # import the starting content
 npm run deploy   # publish the dashboard to https://<studioHost>.sanity.studio
 ```
 
-`npm run drafts` adds the newer projects and text as drafts, to check and publish one by one. It changes nothing on the site by itself.
+`npm run update` then adds the newer projects and text in `seed/latest.ts`, and publishes them. See "Update content from the code" below.
 
 If the `studioHost` name is taken, change it in `studio/project.ts`.
 
 A public dataset means anyone can read *published* content through Sanity's API, the same content the website shows. Drafts stay private.
+
+## Contact form
+
+The form on the contact page is sent by [Web3Forms](https://web3forms.com), which emails it to the address its access key was created with. Copy `.env.example` to `.env` and put the key in it. The key ends up in the built page, which is how Web3Forms is meant to work: all it can do is send messages to that address.
+
+Without a key, the form opens the visitor's email app instead.
 
 ## Run it locally
 
@@ -59,11 +65,22 @@ After publishing, refresh the local website twice to see the change: it answers 
 | Profile & contact | Headline, intro, contact details, clock time zone, availability, search text |
 | Section text | Section headings and intros |
 
+### Update content from the code
+
+For bigger changes, edit `studio/seed/latest.ts`, then in `studio/`:
+
+```sh
+npm run update:check   # lists what would change, and changes nothing
+npm run update         # publishes it
+```
+
+It can be run again at any time. Fields edited in the dashboard since the last run on this computer are kept, and the versions it replaces are saved in `studio/seed/backups/`. To give a project a cover, put a 1600×1000 screenshot in `studio/seed/`, named after its page address, such as `vertext.png`.
+
 To add a field, add it in `studio/schemas/`, then to the query and type in `src/lib/content.ts`.
 
 ## Deploy the website
 
-`npm run build` writes a static site to `dist/`, which any static host can serve (Netlify, Vercel, Cloudflare Pages). Set the `SITE_URL` environment variable to your address, for example `https://example.com`, to add canonical links.
+`npm run build` writes a static site to `dist/`, which any static host can serve (Netlify, Vercel, Cloudflare Pages). Set the `SITE_URL` environment variable to your address, for example `https://example.com`, to add canonical links, and `PUBLIC_WEB3FORMS_KEY` to make the contact form send.
 
 To update the live site whenever you press Publish:
 

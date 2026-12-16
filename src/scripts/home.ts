@@ -41,7 +41,7 @@ export function home(letters: Loose[], signal: AbortSignal) {
 	};
 	place();
 
-	/* ---------- land survey app: the plot ---------- */
+	/* ---------- VertexT: the plot ---------- */
 
 	const svg = $<SVGSVGElement>('.land svg')!;
 	const polygon = $<SVGPolygonElement>('.land polygon')!;
@@ -55,7 +55,9 @@ export function home(letters: Loose[], signal: AbortSignal) {
 	];
 	let plot = fresh();
 	const GOAL = 20;
-	const PERCH = 820; // drawing units to one perch, about 25.3 square metres
+	const PERCH = 820; // drawing units to one perch
+	const METRE = Math.sqrt(PERCH / 25.293); // and to one metre
+	const sides = $$<SVGTextElement>('.land text');
 	const areaOf = (points: Point[]) =>
 		Math.abs(
 			points.reduce((sum, p, i) => {
@@ -70,6 +72,20 @@ export function home(letters: Loose[], signal: AbortSignal) {
 		corners.forEach((el, i) => {
 			el.setAttribute('x', String(plot[i].x - 7.5));
 			el.setAttribute('y', String(plot[i].y - 7.5));
+		});
+		// Each side's length, just inside the line and never upside down.
+		const middle = { x: plot.reduce((sum, p) => sum + p.x, 0) / 4, y: plot.reduce((sum, p) => sum + p.y, 0) / 4 };
+		sides.forEach((el, i) => {
+			const p = plot[i];
+			const q = plot[(i + 1) % 4];
+			const length = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+			const normal = { x: (p.y - q.y) / length, y: (q.x - p.x) / length };
+			const at = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+			const inward = (middle.x - at.x) * normal.x + (middle.y - at.y) * normal.y > 0 ? 12 : -12;
+			let turn = (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+			if (Math.abs(turn) > 90) turn -= 180 * Math.sign(turn);
+			el.setAttribute('transform', `translate(${at.x + normal.x * inward} ${at.y + normal.y * inward}) rotate(${turn})`);
+			el.textContent = length > 45 ? `${(length / METRE).toFixed(1)} m` : '';
 		});
 		reading.textContent = `${areaOf(plot).toFixed(1)} perches`;
 	}
@@ -113,12 +129,19 @@ export function home(letters: Loose[], signal: AbortSignal) {
 			.sort((a, b) => Math.abs(a.k) - Math.abs(b.k))[0];
 	}
 
-	/* ---------- LMS ---------- */
+	/* ---------- Climate Learning Platform: the lessons ---------- */
 
 	const lessons = $$<HTMLButtonElement>('.lms button');
 	const done = (el: HTMLElement) => el.getAttribute('aria-pressed') === 'true';
-	const tick = (el: HTMLElement, value = !done(el)) => {
-		el.setAttribute('aria-pressed', String(value));
+	// They open one after another, so undoing one undoes those after it.
+	const tick = (el: HTMLButtonElement, value = !done(el)) => {
+		const at = lessons.indexOf(el);
+		if (value && lessons.slice(0, at).some((lesson) => !done(lesson))) return agent.say('in order, please');
+		lessons.forEach((lesson, i) => {
+			if (i === at || (i > at && !value)) lesson.setAttribute('aria-pressed', String(value));
+		});
+		lessons.forEach((lesson, i) => lesson.setAttribute('aria-disabled', String(i > 0 && !done(lessons[i - 1]))));
+		$('.certificate')!.textContent = lessons.every(done) ? 'Certificate' : '';
 		$('.progress i')!.style.transform = `scaleX(${lessons.filter(done).length / lessons.length})`;
 	};
 	lessons.forEach((el) => el.addEventListener('click', () => tick(el)));
@@ -200,7 +223,8 @@ export function home(letters: Loose[], signal: AbortSignal) {
 				await agent.pause(90);
 				tick(next, true);
 				agent.grip(false);
-				return next.textContent!;
+				if (lessons.every(done)) agent.say('that’s a certificate');
+				return next.textContent!.trim();
 			},
 		},
 		{

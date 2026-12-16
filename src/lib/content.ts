@@ -45,6 +45,8 @@ export interface Project {
 	period?: string;
 	tech: string[];
 	links: Link[];
+	/** Waiting times, in seconds. */
+	results: { label: string; before: number; after: number }[];
 	cover?: SanityImageObject & { alt?: string };
 	body: TypedObject[];
 }
@@ -128,6 +130,7 @@ export const getProjects = () =>
 		"ai": coalesce(ai, false),
 		"tech": coalesce(tech, []),
 		"links": coalesce(links, []),
+		"results": coalesce(results, []),
 		"cover": select(defined(cover.asset) => cover),
 		"body": coalesce(body, [])
 	}`);

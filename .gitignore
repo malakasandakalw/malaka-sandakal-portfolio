@@ -29,5 +29,9 @@ pnpm-debug.log*
 # Sanity Studio runtime files
 .sanity/
 
+# What npm run update keeps on this computer
+studio/seed/backups/
+studio/seed/.last-update.json
+
 # Old design, kept locally
 archive/

@@ -190,8 +190,9 @@ export const agent = {
 	},
 
 	/** Line up a job, as if its button had been pressed. */
-	give(tool: Tool) {
-		if (queue.length < 3) queue.push(tool);
+	give(tool: Tool, first = false) {
+		if (first) queue.unshift(tool);
+		else if (queue.length < 3) queue.push(tool);
 	},
 
 	setTable(next: Table) {

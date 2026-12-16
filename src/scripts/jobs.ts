@@ -1,6 +1,6 @@
 // Jobs for the pages with something to read.
 import { agent, type Tool } from './agent';
-import { $, $$, calm, pick } from './world';
+import { $, $$, calm, clamp, pick } from './world';
 
 /* ---------- project list ---------- */
 
@@ -152,6 +152,55 @@ export function shortVersion(selector: string): Tool[] {
 	];
 }
 
+/** Plays the waiting times at the speed they really were. */
+export function waitJob(): Tool[] {
+	const waits = $$('.wait');
+	if (!waits.length) return [];
+	const longest = Math.max(...waits.map((el) => Number(el.dataset.seconds)));
+	return [
+		{
+			name: 'replay_waits',
+			label: 'replay it in real time',
+			async run() {
+				await agent.bring($('.waits')!);
+				const bar = (el: HTMLElement) => $('i', el)!;
+				const slowest = waits.find((el) => Number(el.dataset.seconds) === longest)!;
+				// Grow each bar in the time the wait took.
+				const runs = waits.map((el) =>
+					bar(el).animate([{ transform: 'scaleX(0)' }, {}], {
+						duration: calm ? 0 : Number(el.dataset.seconds) * 1000,
+						delay: calm ? 0 : 700,
+						fill: 'backwards',
+					}),
+				);
+				try {
+					agent.say('this is how it was', 2600);
+					// Stay with the slowest one to the end, just under its tip.
+					const tip = () => {
+						const box = bar(slowest).getBoundingClientRect();
+						return { x: Math.max(box.left + 6, box.right), y: box.bottom - 3 };
+					};
+					await agent.go(tip);
+					const until = performance.now() + (calm ? 0 : longest * 1000);
+					let sighed = false;
+					while (performance.now() < until && runs.some((run) => run.playState !== 'finished')) {
+						await agent.pause(16);
+						Object.assign(agent, tip());
+						if (!sighed && until - performance.now() < longest * 450) {
+							sighed = true;
+							agent.say('still waiting', 1800);
+						}
+					}
+					agent.say('glad that’s over', 2000);
+					return `${longest}s at its worst`;
+				} finally {
+					runs.forEach((run) => run.cancel());
+				}
+			},
+		},
+	];
+}
+
 export function nextJob(): Tool[] {
 	const link = $('.next a');
 	if (!link) return [];
@@ -195,6 +244,104 @@ export function timelineJob(): Tool[] {
 
 /* ---------- contact ---------- */
 
+/** Sends the letter, and has the agent take it away once it has really gone. */
+function letterPost(form: HTMLFormElement, paper: HTMLTextAreaElement, signal: AbortSignal) {
+	const button = $<HTMLButtonElement>('button', form)!;
+	const problem = $('.problem', form)!;
+	const note = $('.sent')!;
+	const label = button.textContent!;
+	const mailto = () =>
+		`mailto:${form.dataset.to}?subject=${encodeURIComponent('Hello from your site')}&body=${encodeURIComponent(paper.value)}`;
+
+	const reopen = () => {
+		form.hidden = false;
+		note.hidden = true;
+	};
+
+	const carryOff: Tool = {
+		name: 'send_message',
+		label: '',
+		async run() {
+			try {
+				await agent.go(() => {
+					const box = form.getBoundingClientRect();
+					return { x: box.left + 30, y: clamp(box.top + 40, 60, innerHeight - 60) };
+				}, 1.4);
+				agent.grip(true);
+				await agent.pause(120);
+				const from = { x: agent.x, y: agent.y };
+				const by = innerWidth - form.getBoundingClientRect().left + 60;
+				form.style.transformOrigin = '30px 40px';
+				await agent.go(
+					() => ({ x: from.x + by, y: from.y - 50 }),
+					1,
+					(e) => (form.style.transform = `translate(${by * e}px, ${-50 * e}px) rotate(${5 * Math.sin((e * Math.PI) / 2)}deg)`),
+				);
+				return 'delivered';
+			} finally {
+				// However that went, the message has been sent.
+				agent.grip(false);
+				form.hidden = true;
+				form.inert = false;
+				form.style.transform = '';
+				paper.value = '';
+			}
+		},
+	};
+
+	async function send() {
+		const data = new FormData(form);
+		const name = String(data.get('name')).trim();
+		data.set('subject', `${name} wrote to you from your website`);
+		form.inert = true;
+		problem.textContent = '';
+		button.textContent = 'Sending…';
+		try {
+			const reply = await fetch(form.action, {
+				method: 'POST',
+				body: data,
+				headers: { Accept: 'application/json' },
+				// Still goes if they leave the page straight away.
+				keepalive: true,
+				signal: AbortSignal.timeout(20000),
+			});
+			if (!reply.ok || !(await reply.json()).success) throw new Error(`Web3Forms said ${reply.status}`);
+		} catch (error) {
+			console.warn(error);
+			form.inert = false;
+			button.textContent = label;
+			const link = document.createElement('a');
+			link.href = mailto();
+			link.textContent = 'send it from your email app';
+			problem.replaceChildren('That didn’t go through. Your message is still here, so try again, or ', link, '.');
+			button.focus();
+			return;
+		}
+		button.textContent = label;
+		if (!form.isConnected) return;
+		$('p', note)!.textContent = `Thanks, ${name}. My reply will go to ${data.get('email')}.`;
+		note.hidden = false;
+		note.focus();
+		agent.give(carryOff, true);
+	}
+
+	form.addEventListener(
+		'submit',
+		(event) => {
+			event.preventDefault();
+			agent.interrupt();
+			if (form.method === 'post') send();
+			else location.href = mailto();
+		},
+		{ signal },
+	);
+	$('button', note)!.addEventListener('click', () => {
+		reopen();
+		paper.focus();
+	});
+	return { reopen };
+}
+
 export function letterJob(signal: AbortSignal): Tool[] {
 	const form = $<HTMLFormElement>('.letter');
 	const paper = form && $<HTMLTextAreaElement>('textarea', form);
@@ -203,7 +350,7 @@ export function letterJob(signal: AbortSignal): Tool[] {
 		return [
 			{
 				name: 'open_page',
-				label: 'start an email',
+				label: 'start a message',
 				async run() {
 					sessionStorage.setItem('start-email', 'yes');
 					await agent.press($('.bar a[href="/contact"]')!);
@@ -213,17 +360,9 @@ export function letterJob(signal: AbortSignal): Tool[] {
 		];
 	}
 
-	form.addEventListener(
-		'submit',
-		(event) => {
-			event.preventDefault();
-			const body = encodeURIComponent(paper.value);
-			location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent('Hello from your site')}&body=${body}`;
-		},
-		{ signal },
-	);
-	// If the visitor starts typing, it's their letter.
-	paper.addEventListener('keydown', () => agent.interrupt(), { signal });
+	const post = letterPost(form, paper, signal);
+	// If the visitor starts writing, it's their letter.
+	for (const type of ['keydown', 'pointerdown']) form.addEventListener(type, () => agent.interrupt(), { signal });
 
 	const copy = $('.copy')!;
 	copy.addEventListener('click', async () => {
@@ -238,9 +377,11 @@ export function letterJob(signal: AbortSignal): Tool[] {
 
 	return [
 		{
-			name: 'draft_email',
-			label: 'start an email',
+			name: 'draft_message',
+			label: 'start a message',
 			async run() {
+				if (form.inert) return 'already sent one';
+				post.reopen();
 				await agent.bring(form);
 				await agent.go(() => {
 					const box = paper.getBoundingClientRect();

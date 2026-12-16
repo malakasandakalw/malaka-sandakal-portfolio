@@ -11,7 +11,8 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "seed": "sanity exec seed/seed.ts --with-user-token",
-    "drafts": "sanity exec seed/drafts.ts --with-user-token"
+    "update": "sanity exec seed/update.ts --with-user-token",
+    "update:check": "sanity exec seed/update.ts --with-user-token -- --check"
   },
   "dependencies": {
     "react": "^19.3.1",

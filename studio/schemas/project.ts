@@ -61,6 +61,33 @@ export const project = defineType({
 		}),
 		linksField,
 		defineField({
+			name: 'results',
+			title: 'Waiting times',
+			type: 'array',
+			description: 'Things that got quicker, in seconds. Shown as bars the agent can replay.',
+			of: [
+				defineArrayMember({
+					type: 'object',
+					name: 'result',
+					fields: [
+						defineField({ name: 'label', title: 'What for', type: 'string', validation: (rule) => rule.required() }),
+						defineField({
+							name: 'before',
+							title: 'Before (seconds)',
+							type: 'number',
+							validation: (rule) => rule.required().positive(),
+						}),
+						defineField({
+							name: 'after',
+							title: 'Now (seconds)',
+							type: 'number',
+							validation: (rule) => rule.required().positive(),
+						}),
+					],
+				}),
+			],
+		}),
+		defineField({
 			name: 'cover',
 			title: 'Cover image',
 			type: 'image',

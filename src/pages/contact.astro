@@ -7,6 +7,9 @@ import { getSections, getSite } from '../lib/content';
 const site = await getSite();
 const { contact } = await getSections();
 const firstName = site.name.split(' ')[0];
+// Web3Forms turns a sent form into an email. Its key is meant to be public.
+// Without one, the form opens the visitor's email app instead.
+const key = import.meta.env.PUBLIC_WEB3FORMS_KEY;
 ---
 
 <Layout title="Contact" paper="contact" footer={false}>
@@ -16,11 +19,45 @@ const firstName = site.name.split(' ')[0];
 	</div>
 
 	<div class="desk">
-		<form class="letter" action={`mailto:${site.email}`} data-to={site.email} data-name={firstName}>
-			<label for="letter">To {firstName}</label>
-			<textarea id="letter" name="body" rows="9" required></textarea>
-			<button>Open in your email app</button>
-		</form>
+		<div class="post">
+			<form
+				class="letter"
+				action={key ? 'https://api.web3forms.com/submit' : `mailto:${site.email}`}
+				method={key ? 'post' : 'get'}
+				data-to={site.email}
+				data-name={firstName}
+			>
+				<label for="letter">To {firstName}</label>
+				<textarea id="letter" name={key ? 'message' : 'body'} rows="7" maxlength="8000" required></textarea>
+				{
+					key && (
+						<>
+							<div class="from">
+								<div>
+									<label for="from-name">Your name</label>
+									<input id="from-name" name="name" autocomplete="name" maxlength="100" required />
+								</div>
+								<div>
+									<label for="from-email">Your email</label>
+									<input id="from-email" name="email" type="email" autocomplete="email" maxlength="200" required />
+								</div>
+							</div>
+							<input type="hidden" name="access_key" value={key} />
+							<input type="hidden" name="subject" value="A message from your website" />
+							{/* Only bots tick this. */}
+							<input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+						</>
+					)
+				}
+				<button>{key ? 'Send' : 'Open in your email app'}</button>
+				<p class="problem" role="alert"></p>
+			</form>
+			<div class="sent" tabindex="-1" hidden>
+				<h2>Sent</h2>
+				<p></p>
+				<button type="button">Write another</button>
+			</div>
+		</div>
 
 		<div class="side">
 			<div class="me"><Portrait label={`${site.name}, as a paper cut-out`} /></div>
@@ -88,7 +125,37 @@ const firstName = site.name.split(' ')[0];
 		gap: 2.5rem clamp(2rem, 6vw, 6rem);
 		padding: 0 var(--gutter) clamp(3rem, 7vw, 6rem);
 	}
+	/* The note lies under the letter, and shows once the letter is taken away. */
+	.post {
+		display: grid;
+		min-width: 0;
+	}
+	.post > * {
+		grid-area: 1 / 1;
+		min-width: 0;
+	}
+	.post > [hidden] {
+		display: none;
+	}
+	.sent {
+		align-self: start;
+		display: grid;
+		gap: 0.8rem;
+		padding: 1.3rem 0;
+		outline: none;
+	}
+	.sent h2 {
+		font-size: clamp(2.4rem, 5vw, 4rem);
+		line-height: 1;
+	}
+	.sent p {
+		max-width: 32ch;
+		font-size: 1.25rem;
+		overflow-wrap: anywhere;
+	}
 	.letter {
+		position: relative;
+		z-index: 2;
 		display: grid;
 		padding: 1.3rem clamp(1.1rem, 2.4vw, 2rem) 1.6rem;
 		background: var(--card);
@@ -117,6 +184,34 @@ const firstName = site.name.split(' ')[0];
 	textarea:focus-visible {
 		--line: var(--ink);
 		outline: none;
+	}
+	.from {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+		gap: 0.9rem 2rem;
+		margin-bottom: 1.5rem;
+	}
+	.from input {
+		width: 100%;
+		padding: 0.3rem 0;
+		border: 0;
+		border-bottom: 2px solid var(--rule);
+		border-radius: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-size: 1.1rem;
+	}
+	.from input:focus-visible {
+		border-color: var(--ink);
+		outline: none;
+	}
+	.trap {
+		display: none;
+	}
+	.problem:not(:empty) {
+		margin-top: 1rem;
+		font-weight: 600;
 	}
 	button {
 		justify-self: start;

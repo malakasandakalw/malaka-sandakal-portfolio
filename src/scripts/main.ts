@@ -1,7 +1,7 @@
 // Sets up each page, and runs the one loop that moves everything.
 import { agent, drawAgent, live, type Tool } from './agent';
 import { home } from './home';
-import { letterJob, listJobs, nextJob, shortVersion, timelineJob } from './jobs';
+import { letterJob, listJobs, nextJob, shortVersion, timelineJob, waitJob } from './jobs';
 import { Cutout } from './portrait';
 import { $, $$, calm, clamp, collide, Loose, pick, random, scatter } from './world';
 
@@ -62,6 +62,7 @@ async function open() {
 		? front.tools
 		: [
 				...($('.rows') ? listJobs() : []),
+				...waitJob(),
 				...shortVersion(project ? '.prose p' : '.role .summary'),
 				...timelineJob(),
 				...nextJob(),
@@ -72,7 +73,7 @@ async function open() {
 	const mail = letterJob(signal);
 	portraits = $$('.cutout').map((el) => new Cutout(el, signal));
 	agent.setTable({ letters, tools: [...tools, ...mail] });
-	// Sent here from another page to start an email.
+	// Sent here from another page to start a message.
 	if ($('.letter') && sessionStorage.getItem('start-email')) {
 		sessionStorage.removeItem('start-email');
 		agent.give(mail[0]);
