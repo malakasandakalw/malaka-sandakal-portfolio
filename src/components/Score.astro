@@ -1,0 +1,96 @@
+---
+// The same test marked twice: one box per question, ticked if it passed. The
+// agent can fill in the ones that were missing (jobs.ts).
+import type { Project } from '../lib/content';
+
+interface Props {
+	score: NonNullable<Project['score']>;
+}
+
+const { heading, total, beforeLabel, before, afterLabel, after, note } = Astro.props.score;
+const rows = [
+	{ label: beforeLabel, passed: before },
+	{ label: afterLabel, passed: after },
+];
+---
+
+<section class="score">
+	<h2>{heading}</h2>
+	{
+		rows.map(({ label, passed }, row) => (
+			<div class:list={['marks', { again: row === 1 }]} data-before={before}>
+				<h3>{label}</h3>
+				<p class="boxes" aria-hidden="true">
+					{Array.from({ length: total }, (_, i) => (
+						<i class:list={{ on: i < passed }} />
+					))}
+				</p>
+				<p class="count">
+					<b>{passed}</b> of {total}
+				</p>
+			</div>
+		))
+	}
+	{note && <p class="note">{note}</p>}
+</section>
+
+<style>
+	.score {
+		padding: 1.5rem clamp(1.1rem, 2.4vw, 2rem) 1.8rem;
+		border: 2px solid var(--ink);
+		border-radius: 4px;
+		background: var(--card);
+	}
+	h2 {
+		font-size: 1.6rem;
+	}
+	.marks {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.5rem 1.5rem;
+		margin-top: 1.3rem;
+	}
+	h3 {
+		font-size: 1.05rem;
+	}
+	.boxes {
+		grid-row: 2;
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(1.5rem, 1fr));
+		gap: 0.45rem;
+	}
+	@media (min-width: 62rem) {
+		.boxes {
+			grid-template-columns: repeat(26, 1fr);
+		}
+	}
+	.boxes i {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 1;
+		max-width: 2.1rem;
+		border: 2px solid var(--ink);
+		border-radius: 3px;
+	}
+	.boxes .on {
+		background: var(--accent);
+	}
+	.boxes .on::after {
+		content: '';
+		width: 28%;
+		height: 56%;
+		margin-top: -14%;
+		border: solid var(--ink);
+		border-width: 0 2.5px 2.5px 0;
+		rotate: 42deg;
+	}
+	.count {
+		font-variant-numeric: tabular-nums;
+	}
+	.note {
+		max-width: 44rem;
+		margin-top: 1.3rem;
+		font-size: 0.95rem;
+	}
+</style>

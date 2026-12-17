@@ -1,7 +1,7 @@
 // Sets up each page, and runs the one loop that moves everything.
 import { agent, drawAgent, live, type Tool } from './agent';
 import { home } from './home';
-import { letterJob, listJobs, nextJob, shortVersion, timelineJob, waitJob } from './jobs';
+import { letterJob, listJobs, markJob, nextJob, shortVersion, timelineJob, waitJob } from './jobs';
 import { Cutout } from './portrait';
 import { $, $$, calm, clamp, collide, Loose, pick, random, scatter } from './world';
 
@@ -63,6 +63,7 @@ async function open() {
 		: [
 				...($('.rows') ? listJobs() : []),
 				...waitJob(),
+				...markJob(),
 				...shortVersion(project ? '.prose p' : '.role .summary'),
 				...timelineJob(),
 				...nextJob(),
@@ -112,7 +113,7 @@ function timeline(signal: AbortSignal) {
 	const chart = $('.chart');
 	const line = chart && $('.scrub', chart);
 	if (!chart || !line) return;
-	const first = Number(chart.dataset.first);
+	const last = Number(chart.dataset.last);
 	const span = Number(chart.dataset.span);
 	const month = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' });
 	const seen = new IntersectionObserver(
@@ -124,7 +125,8 @@ function timeline(signal: AbortSignal) {
 	chart.addEventListener('pointermove', (event) => {
 		const box = chart.getBoundingClientRect();
 		const x = clamp(event.clientX - box.left, 0, box.width);
-		const year = first + (x / box.width) * span;
+		// The newest year is on the left.
+		const year = Math.min(last - (x / box.width) * span, last - 0.01);
 		line.style.translate = `${x}px 0`;
 		line.classList.add('on');
 		line.classList.toggle('flip', x > box.width - 110);

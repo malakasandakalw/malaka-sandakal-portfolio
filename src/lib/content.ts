@@ -47,6 +47,16 @@ export interface Project {
 	links: Link[];
 	/** Waiting times, in seconds. */
 	results: { label: string; before: number; after: number }[];
+	/** A test marked twice, out of `total`. */
+	score?: {
+		heading: string;
+		total: number;
+		beforeLabel: string;
+		before: number;
+		afterLabel: string;
+		after: number;
+		note?: string;
+	};
 	cover?: SanityImageObject & { alt?: string };
 	body: TypedObject[];
 }
@@ -131,6 +141,7 @@ export const getProjects = () =>
 		"tech": coalesce(tech, []),
 		"links": coalesce(links, []),
 		"results": coalesce(results, []),
+		score,
 		"cover": select(defined(cover.asset) => cover),
 		"body": coalesce(body, [])
 	}`);

@@ -173,7 +173,7 @@
 		"_id": "experience-freelance",
 		"_type": "experience",
 		"company": "Self-employed",
-		"role": "Freelance Frontend Developer",
+		"role": "Freelance Full-Stack Developer",
 		"start": "2023",
 		"summary": "Two GIS web applications for municipal and surveying clients in Sri Lanka.",
 		"highlights": [
@@ -188,11 +188,11 @@
 		"_id": "experience-skalafy",
 		"_type": "experience",
 		"company": "Skalafy (PVT) LTD",
-		"role": "Associate Software Engineer",
+		"role": "Software Engineer",
 		"start": "2024-08",
-		"summary": "Frontend lead on Socialic, an AI-powered social media scheduling platform currently in beta.",
+		"summary": "Socialic, an AI-powered social media platform for content creators.",
 		"highlights": [
-			"Engineered the full Socialic frontend from scratch in Next.js and TypeScript, with one publishing workflow for 7 social networks.",
+			"Main contributor to the Socialic dashboard in Next.js and TypeScript, with one publishing workflow for 7 social networks.",
 			"Integrated DeepSeek AI for content suggestions, description enhancement and comment reply recommendations.",
 			"Built an image pipeline on AWS Rekognition that reads uploaded images and drafts post content from them.",
 			"Developed an AI agent workflow that proposes posts for the user to approve.",
@@ -260,7 +260,7 @@
 		"summary": "A web mapping application used by the Bandarawela and Mount Lavinia Municipal Councils to digitalize urban data.",
 		"featured": true,
 		"order": 20,
-		"role": "Freelance frontend developer",
+		"role": "Freelance full-stack developer",
 		"period": "2023 to now",
 		"tech": [
 			"Angular",
@@ -325,7 +325,7 @@
 		"summary": "An AI-powered social media scheduler that publishes to seven networks from one workflow.",
 		"featured": true,
 		"order": 10,
-		"role": "Frontend lead at Skalafy",
+		"role": "Software engineer at Skalafy",
 		"period": "2024 to now, in beta",
 		"tech": [
 			"Next.js",
@@ -342,7 +342,7 @@
 		"body": [
 			{
 				"style": "normal",
-				"text": "Socialic schedules posts to Facebook, Instagram, LinkedIn, YouTube, TikTok, Threads and Pinterest. I built the whole frontend from scratch."
+				"text": "Socialic schedules posts to Facebook, Instagram, LinkedIn, YouTube, TikTok, Threads and Pinterest. I’m the main contributor to its web dashboard."
 			},
 			{
 				"style": "h2",

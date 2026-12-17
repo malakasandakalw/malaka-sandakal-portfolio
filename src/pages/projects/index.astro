@@ -69,6 +69,13 @@ const projects = await getProjects();
 	h2 {
 		font-size: clamp(1.45rem, 3vw, 2.5rem);
 	}
+	/* No page to open: smaller work, so a smaller slip. */
+	li:not(:has(h2 a)) {
+		padding-block: 0.9rem;
+	}
+	li:not(:has(h2 a)) h2 {
+		font: 750 1.2rem/1.25 'Archivo Variable', sans-serif;
+	}
 	h2 a {
 		text-decoration: none;
 	}

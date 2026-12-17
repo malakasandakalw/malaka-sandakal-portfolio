@@ -67,7 +67,7 @@ After publishing, refresh the local website twice to see the change: it answers 
 
 ### Update content from the code
 
-For bigger changes, edit `studio/seed/latest.ts`, then in `studio/`:
+For bigger changes, edit `studio/seed/latest.ts`, then in `studio/`. The `order` list at the top of it sets the order of the projects.
 
 ```sh
 npm run update:check   # lists what would change, and changes nothing

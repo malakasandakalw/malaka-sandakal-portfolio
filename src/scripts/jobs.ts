@@ -201,6 +201,48 @@ export function waitJob(): Tool[] {
 	];
 }
 
+/** Ticks off the questions that only pass now. */
+export function markJob(): Tool[] {
+	const row = $('.marks.again');
+	if (!row) return [];
+	const boxes = $$('.boxes i', row);
+	const count = $('.count b', row)!;
+	const passed = boxes.filter((box) => box.classList.contains('on')).length;
+	const before = Number(row.dataset.before);
+	if (passed <= before) return [];
+	const show = (n: number) => {
+		boxes.forEach((box, i) => box.classList.toggle('on', i < n));
+		count.textContent = String(n);
+	};
+	return [
+		{
+			name: 'mark_answers',
+			label: 'mark it again',
+			async run() {
+				await agent.bring(row);
+				try {
+					show(before);
+					agent.say('these used to fail', 1500);
+					await agent.pause(700);
+					for (let n = before; n < passed; n++) {
+						await agent.go(() => {
+							const box = boxes[n].getBoundingClientRect();
+							return { x: box.left + box.width * 0.55, y: box.top + box.height * 0.6 };
+						}, 1.3);
+						agent.grip(true);
+						await agent.pause(70);
+						show(n + 1);
+						agent.grip(false);
+					}
+					return `${passed - before} more pass`;
+				} finally {
+					show(passed);
+				}
+			},
+		},
+	];
+}
+
 export function nextJob(): Tool[] {
 	const link = $('.next a');
 	if (!link) return [];

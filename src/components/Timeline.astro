@@ -1,7 +1,7 @@
 ---
 import { formatDate, formatPeriod, getEducation, getExperience, getSections, toYears } from '../lib/content';
 
-const roles = (await getExperience()).reverse();
+const roles = await getExperience();
 const education = await getEducation();
 const { timeline } = await getSections();
 
@@ -10,9 +10,10 @@ const now = today.getFullYear() + today.getMonth() / 12 + today.getDate() / 365;
 const starts = [...roles.map((r) => toYears(r.start)), ...education.map((e) => toYears(e.date))];
 const first = Math.floor(Math.min(...starts, now));
 const last = today.getFullYear() + 1;
-const years = Array.from({ length: last - first }, (_, i) => first + i);
+// Newest first: time runs from right to left.
+const years = Array.from({ length: last - first }, (_, i) => last - 1 - i);
 
-const percent = (year: number) => `${(((year - first) / (last - first)) * 100).toFixed(2)}%`;
+const percent = (year: number) => `${(((last - year) / (last - first)) * 100).toFixed(2)}%`;
 const span = (start: number, end: number) =>
 	`${((Math.max(end - start, 0.1) / (last - first)) * 100).toFixed(2)}%`;
 ---
@@ -20,7 +21,7 @@ const span = (start: number, end: number) =>
 <section class="timeline" aria-labelledby="timeline-heading">
 	<h2 id="timeline-heading">{timeline.heading}</h2>
 	{timeline.intro && <p class="intro">{timeline.intro}</p>}
-	<div class="chart" data-first={first} data-span={last - first}>
+	<div class="chart" data-last={last} data-span={last - first}>
 		<div class="years" style={`--count: ${years.length}`} aria-hidden="true">
 			{years.map((year) => <span>{year}</span>)}
 		</div>
@@ -37,7 +38,7 @@ const span = (start: number, end: number) =>
 								class="task"
 								data-say={`${formatPeriod(role.start, role.end)}, ${role.company}`}
 								href={`#${role.id}`}
-								style={`--start: ${percent(start)}; --span: ${span(start, end)}; --color: ${role.color}; --i: ${i}`}
+								style={`--left: ${percent(end)}; --span: ${span(start, end)}; --color: ${role.color}; --i: ${i}`}
 							>
 								<span class="label">
 									<strong>{role.company}</strong>
@@ -51,14 +52,14 @@ const span = (start: number, end: number) =>
 			}
 			{
 				education.map((entry) => {
-					const at = (toYears(entry.date) - first) / (last - first);
+					const at = (last - toYears(entry.date)) / (last - first);
 					return (
 						<li>
 							<a
 								class:list={['milestone', { flip: at > 0.7 }]}
 								href="#education"
 								data-say={`${formatDate(entry.date)}, ${entry.shortName}`}
-								style={`--start: ${percent(toYears(entry.date))}`}
+								style={`--left: ${percent(toYears(entry.date))}`}
 							>
 								<span class="label">
 									<strong>{entry.shortName}</strong>
@@ -97,13 +98,13 @@ const span = (start: number, end: number) =>
 	}
 	.now {
 		position: absolute;
-		inset-block: 0;
+		inset-block: 2.2rem 0; /* clear of the years */
 		width: 2px;
 		background: var(--ink);
 	}
 	.now span {
 		position: absolute;
-		right: 0;
+		left: 0;
 		bottom: 0;
 		padding: 0 0.5rem;
 		font-size: 0.85rem;
@@ -124,7 +125,7 @@ const span = (start: number, end: number) =>
 		align-items: center;
 		position: relative;
 		min-height: 3rem;
-		margin-left: var(--start);
+		margin-left: var(--left);
 		text-decoration: none;
 	}
 	.task {
@@ -138,7 +139,7 @@ const span = (start: number, end: number) =>
 		border: 2px solid var(--ink);
 		border-radius: 4px;
 		background: var(--color);
-		transform-origin: left;
+		transform-origin: right;
 	}
 	.label {
 		position: relative;
@@ -175,7 +176,7 @@ const span = (start: number, end: number) =>
 	.milestone.flip {
 		flex-direction: row-reverse;
 		margin-left: auto;
-		margin-right: calc(100% - var(--start));
+		margin-right: calc(100% - var(--left));
 	}
 	.milestone.flip::before {
 		margin-left: 0;
@@ -223,7 +224,7 @@ const span = (start: number, end: number) =>
 			padding: 0 0 1.6rem;
 		}
 		.task::before {
-			inset: auto auto 0 var(--start);
+			inset: auto auto 0 var(--left);
 			width: var(--span);
 			height: 1.25rem;
 		}

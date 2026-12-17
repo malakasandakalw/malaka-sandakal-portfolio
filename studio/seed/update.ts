@@ -4,6 +4,8 @@
 // Run it as often as you like. Anything you have edited in the dashboard since
 // the last run is kept; add "-- -- --force" to replace that too. Whatever it
 // touches is first saved in seed/backups.
+// Take an entry out of latest.ts, and the next run takes it out of Sanity, as
+// long as an earlier run on this computer put it there.
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual as same } from 'node:util';
@@ -20,7 +22,12 @@ const memory = local('./.last-update.json');
 const last: Record<string, Fields> = existsSync(memory) ? JSON.parse(readFileSync(memory, 'utf8')) : {};
 
 const ids = [...Object.keys(created), ...Object.keys(changed)];
-const found = await client.fetch<Fields[]>('*[_id in $ids]', { ids: ids.flatMap((id) => [id, `drafts.${id}`]) });
+// Never the entries from content.json: those weren't made here.
+const original = new Set((JSON.parse(readFileSync(local('./content.json'), 'utf8')) as Fields[]).map(({ _id }) => _id));
+const dropped = Object.keys(last).filter((id) => !ids.includes(id) && !original.has(id));
+const found = await client.fetch<Fields[]>('*[_id in $ids]', {
+	ids: [...ids, ...dropped].flatMap((id) => [id, `drafts.${id}`]),
+});
 const existing = new Map(found.map((doc) => [doc._id as string, doc]));
 
 const content = ({ _id, _rev, _createdAt, _updatedAt, ...fields }: Fields): Fields => fields;
@@ -29,6 +36,15 @@ const differing = (a: Fields, b: Fields) =>
 
 const transaction = client.transaction();
 let changes = 0;
+
+for (const id of dropped) {
+	delete last[id];
+	const there = [id, `drafts.${id}`].filter((name) => existing.has(name));
+	if (!there.length) continue;
+	there.forEach((name) => transaction.delete(name));
+	changes++;
+	console.log(`Remove     ${id}`);
+}
 
 for (const id of ids) {
 	const live = existing.get(id);

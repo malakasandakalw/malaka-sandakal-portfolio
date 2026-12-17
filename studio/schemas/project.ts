@@ -88,6 +88,29 @@ export const project = defineType({
 			],
 		}),
 		defineField({
+			name: 'score',
+			title: 'Test score',
+			type: 'object',
+			description: 'A test marked twice, shown as a box for each question. Leave empty to hide it.',
+			options: { collapsible: true, collapsed: true },
+			fields: [
+				defineField({ name: 'heading', title: 'Heading', type: 'string' }),
+				defineField({ name: 'total', title: 'Questions', type: 'number' }),
+				defineField({ name: 'beforeLabel', title: 'First time: label', type: 'string' }),
+				defineField({ name: 'before', title: 'First time: passed', type: 'number' }),
+				defineField({ name: 'afterLabel', title: 'Second time: label', type: 'string' }),
+				defineField({ name: 'after', title: 'Second time: passed', type: 'number' }),
+				defineField({ name: 'note', title: 'Note', type: 'text', rows: 2 }),
+			],
+			validation: (rule) =>
+				rule.custom((score?: Record<string, unknown>) => {
+					const filled = Object.entries(score ?? {}).filter(([name, value]) => name !== '_type' && value != null);
+					if (!filled.length) return true;
+					const needed = ['heading', 'total', 'beforeLabel', 'before', 'afterLabel', 'after'];
+					return needed.every((name) => score![name] != null) || 'Fill in everything but the note, or nothing';
+				}),
+		}),
+		defineField({
 			name: 'cover',
 			title: 'Cover image',
 			type: 'image',
